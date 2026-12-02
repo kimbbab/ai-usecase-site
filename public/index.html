@@ -112,9 +112,9 @@ main{padding-block:20px 120px}
 button.tr{all:unset;box-sizing:border-box;display:grid;gap:16px;align-items:center;padding:16px 10px;margin:0 -10px;border-radius:12px;border-top:1px solid var(--line);cursor:pointer;width:calc(100% + 20px)}
 button.tr:hover{background:var(--soft)}
 button.tr:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.tr.cols-case{grid-template-columns:44px 74px minmax(0,1fr) 90px 92px 70px}
+.tr.cols-case{grid-template-columns:44px 74px minmax(0,1fr) minmax(90px,170px) 92px 70px}
 .tr.cols-lec{grid-template-columns:44px minmax(0,1fr) 64px 64px 70px}
-.tr.cols-qna{grid-template-columns:44px 84px minmax(0,1fr) 110px 56px 56px}
+.tr.cols-qna{grid-template-columns:44px 84px minmax(0,1fr) minmax(110px,170px) 56px 56px}
 .tr .n{font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--sub);width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
 .tr h3{margin:0 0 3px;font-size:15px;font-weight:700;letter-spacing:-.01em}
 .tr p{margin:0;color:var(--sub);font-size:13px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
@@ -228,6 +228,14 @@ ul.clean{margin:0;padding-left:18px;display:grid;gap:6px}
 .detail{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px 20px;margin:0}
 .detail dt{color:var(--faint)}
 .detail dd{margin:0}
+.steps-h{font-size:17px;margin:28px 0 12px;padding-top:20px;border-top:1px solid var(--line)}
+.steps{margin:0;padding:0 0 0 22px;display:grid;gap:16px}
+.steps li{padding-left:4px}.steps li>b{font-size:15px}.steps p{margin:4px 0 0;color:var(--sub);line-height:1.6}
+.say{margin-top:8px;border:1px solid var(--line);border-radius:10px;background:var(--soft);overflow:hidden}
+.say-h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;font-size:12px;color:var(--faint);border-bottom:1px solid var(--line)}
+.say-t{padding:10px 12px;white-space:pre-wrap;font-size:13.5px;line-height:1.6;color:var(--ink);word-break:break-all}
+.copy{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:2px 10px;font-size:12px;cursor:pointer}
+.res span{display:inline-block;font-size:11.5px;font-weight:700;color:var(--card);background:var(--ink);border-radius:4px;padding:1px 6px;margin-right:6px}
 .form{display:grid;gap:14px}
 .form h2{margin:0;font-size:20px}
 .form label{display:grid;gap:6px;font-weight:500;font-size:13px}
@@ -256,7 +264,8 @@ ul.clean{margin:0;padding-left:18px;display:grid;gap:6px}
 }
 @media (max-width:520px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.logo span{display:none}.strip{grid-auto-columns:100%}}
 /* ===== C안: 포털형 (큰 검색창 + 바로가기 + 왼쪽 콘텐츠 / 오른쪽 도우미) ===== */
-.pw{max-width:1180px;margin:0 auto;padding:0 20px}
+.pw{max-width:1720px;margin:0 auto;padding:0 32px}
+@media (max-width:640px){.pw{padding:0 16px}}
 .top{position:static;background:var(--bg);border-bottom:0;backdrop-filter:none}
 .top-in{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px}
 .top-in .logo .ci{height:30px}
@@ -483,83 +492,182 @@ let CASES=[
   {by:"park",kind:"팀 교육",subj:"국어",tools:["Claude","n8n"],t:"필자 원고 접수 현황 자동 정리",team:"고등국어팀",score:8.9,date:"10.27",
    sum:"원고 메일이 오면 필자·단원·날짜가 시트에 자동으로 쌓이게 했습니다. 팀 회의에서 함께 만들었습니다.",before:"메일을 열어 목록에 직접 기록",limit:"회사 메일 연동은 승인 필요",
    shot:[["me","원고 메일이 오면 시트에 필자, 단원, 받은 날짜를 적는 n8n 흐름을 알려줘."],["ai","1) Gmail Trigger 노드: 새 메일 감지\n2) Google Sheets 노드: Append row → 필자, 단원, 날짜"]]}
-  ,{by:"한국출판인회의",kind:"외부 사례",subj:"공통",tools:["업계 기준"],t:"출판계 'AI 사용 3단계 표시' 권장 기준 (한국출판인회의)",team:"국내 출판 단체",score:0,date:"12.02",
-   sum:"2026년 9월 한국출판인회의가 '독자를 위한 출판사와 저작자의 AI 사용 원칙'(5장 20조)을 냈습니다. 책을 1단계 인간 저작물(AI는 교정·교열·목차 정도만), 2단계 AI 보조 저작물(사람이 통제·검증), 3단계 AI 생성 출판물로 나누고, 2·3단계는 판권면 등에 표시하도록 권합니다. 저자는 원고를 넘길 때 AI를 어디까지 썼는지 출판사에 알리고, 교육·아동 분야는 사람 검수를 더 강화하라고 합니다.",
-   before:"AI를 얼마나 썼는지 표시하는 기준이 없었음",limit:"법적 구속력은 없는 권장 기준. 우리 교재에 맞는 표시 방법은 회사가 따로 정해야 함",src:["경향신문 2026.09.30","https://www.khan.co.kr/article/202609301145001/"],
-   shot:[["me","이 원고에서 AI를 쓴 부분이 어디까지인지 표로 정리해 줘. 단계 기준은 출판인회의 3단계로."],["ai","1단계: 교정·교열 보조(3장)\n2단계: 탐구 활동 초안을 AI로 만들고 편집자가 다시 씀(5장)\n→ 2단계 표시 대상입니다."]]},
-  {by:"기자협회보",kind:"외부 사례",subj:"공통",tools:["자체 AI 도구"],t:"신문사 교열을 AI로 바꿨더니 '바로잡습니다'가 늘었다",team:"국내 일간지",score:0,date:"12.02",
-   sum:"한 일간지가 2025년 업스테이지와 만든 교열 AI를 도입하고 연말에 교열팀을 없앴습니다. 기자협회보 집계로 정정 게재가 9월 11건에서 12월 29건으로 늘었고, 노조 설문에서는 80%가 오탈자가 늘었다고 답했습니다(회사는 오히려 줄었다고 반박). AI가 문맥을 못 읽어 '12·3 비상계엄'을 '12·12'로 고치라고 한 예도 나왔습니다.",
-   before:"교열 전담 인력이 전체 기사를 확인",limit:"AI 교열은 사람 검수를 줄이는 도구가 아니라 돕는 도구. 고유명사·날짜·숫자는 꼭 사람이 확인",src:["기자협회보(다음 뉴스) 2026.01.22","https://v.daum.net/v/20260122082942952"],
-   shot:[["me","이 해설의 오탈자를 찾아 줘. 고친 이유도 적어 줘."],["ai","3곳을 찾았습니다.\n※ 날짜·인명·수치는 문맥 판단이 필요해 '확인 필요'로만 표시했습니다."]]},
-  {by:"Springer Nature",kind:"외부 사례",subj:"공통",tools:["자체 AI 도구"],t:"투고부터 심사까지 AI 도구 약 60개 (Springer Nature)",team:"글로벌 학술 출판사",score:0,date:"12.02",
-   sum:"투고 플랫폼 안에 AI 도구 약 60개를 붙였습니다. 2025년 한 해 원고 평가 약 50만 건, 심사위원 추천 40만 건, 다른 학술지 추천 50만 건에 쓰였고, 이미지 조작·가짜 참고문헌·지어낸 문장 같은 문제를 2만 5천 건 걸러냈습니다. 2026년 10월에는 Google DeepMind와 Gemini 기반 심사 보조 도구 시제품도 시험 중이라고 밝혔습니다.",
-   before:"편집자가 투고 원고마다 형식·윤리 항목을 직접 확인",limit:"출판사 자체 발표 수치. 최종 판단은 항상 전문가가 한다고 명시",src:["Springer Nature 보도자료 2026.03.12","https://group.springernature.com/br/group/media/press-releases/ai-tools-support-less-friction-and-increased-author-satisfaction/27849346"],
-   shot:[["me","들어온 원고의 참고문헌 목록에서 실제로 없는 것 같은 문헌을 표시해 줘."],["ai","32개 중 2개가 검색되지 않습니다. 저자·연도를 사람이 확인해 주세요."]]},
-  {by:"Pearson",kind:"외부 사례",subj:"공통",tools:["자체 AI 도구"],t:"수업 중에 학습지 수준을 바로 바꾸는 교사용 도구 (Pearson)",team:"글로벌 교육 출판사",score:0,date:"12.02",
-   sum:"원래 수업 준비용으로 만든 '스마트 수업 생성기'를 교사들이 수업 도중에 학생 수준·속도에 맞춰 자료를 고치는 데 쓰는 것을 보고, 작은 활동을 빨리 여러 번 만들 수 있게 다시 만들었습니다. 회사 내부 자료로는 AI 적응형 연습을 쓴 학생 6만 2천 명이 추가 공부 시간 없이 첫 숙달에 이를 가능성이 90% 높았습니다. 모델은 여러 회사 것을 일에 맞게 골라 씁니다.",
-   before:"수준별 자료를 수업 전에 미리 여러 벌 만들어 둠",limit:"회사 내부 수치이고, 외부 전문가는 '플랫폼 안 행동이지 학습 효과는 아니다'라고 지적",src:["Fast Company 2026.08.17","https://www.fastcompany.com/91589122/how-pearson-is-trying-to-make-ai-actually-useful-for-students"],
-   shot:[["me","이 연습문제 5개를 기초 반용으로 쉽게 바꾸고, 심화 반용 2문제를 더 만들어 줘."],["ai","기초: 수를 작게 하고 단계 힌트 추가\n심화: 조건을 하나 더 넣은 문제 2개\n정답·풀이를 함께 붙였습니다."]]},
-  {by:"McGraw Hill",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"교과서 출판사 교육과정을 Claude에 바로 연결 (McGraw Hill)",team:"미국 교육 출판사",score:0,date:"12.02",
-   sum:"2026년 11월, McGraw Hill이 학교가 쓰는 자사 초중고 교육과정을 MCP로 'Claude for Teachers'에 연결했습니다. 교사는 학교가 구매한 교재 내용을 근거로 수업안·학습 도구·맞춤 자료를 Claude에서 만듭니다. 9월에는 교육과정 기반 AI 회사 Teachally도 인수했습니다. 출판사 콘텐츠가 'AI가 읽는 자료'로 팔리는 흐름입니다.",
-   before:"교사가 교재를 보며 수업 자료를 손으로 다시 만듦",limit:"학교가 구매한 교재만 사용 가능, 시험(베타) 단계. 효과 수치는 아직 없음",src:["McGraw Hill 보도자료 2026.11.05","https://www.mheducation.com/about-us/news-insights/press-releases/mcgraw-hill-integrates-trusted-k-12-curriculum-into-anthropics-claude-for-teachers"],
-   shot:[["me","우리 학교 교과서 3단원 내용으로 45분 수업안을 만들어 줘."],["ai","교과서 3단원(연결된 교육과정)을 읽었습니다.\n도입 5분 · 개념 15분 · 활동 20분 · 정리 5분"]]},
-  {by:"Anthropic",kind:"외부 사례",subj:"공통",tools:["Claude","Claude Code"],t:"매일 오후 4시, 학생 확인 문제를 AI가 미리 정리 (Claude for Teachers)",team:"미국 초중고 교사",score:0,date:"12.02",
-   sum:"2026년 7월 미국 교사에게 무료로 연 'Claude for Teachers'는 50개 주 성취기준 연결, 수업 스킬 모음, Canva·MagicSchool 등 연결을 넣었습니다. 공식 예시로, 이름을 지운 학생 '확인 문제(출구 티켓)'를 매일 오후 4시에 Claude Code·Cowork가 정리해 다음 날 다시 가르칠 내용을 뽑게 합니다. 교사 대화는 학습에 쓰지 않습니다.",
-   before:"수업 끝나고 교사가 답안을 하나씩 넘겨 봄",limit:"학생 효과는 '아직 섞여 있다'고 스스로 밝힘. 학생 개인정보는 학교 승인 필요",src:["Anthropic 2026.07.14 (11.13 수정)","https://www.anthropic.com/news/claude-for-teachers"],
-   shot:[["me","매일 오후 4시에 '확인문제' 폴더 새 파일을 읽고, 많이 틀린 개념 3개를 정리해 줘."],["ai","예약 작업을 만들었습니다.\n오늘: 분수의 나눗셈(12명), 단위 변환(8명), 약분(5명)"]]},
-  {by:"MagicSchool",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"교사 700만 명이 쓰는 학습지·정답지 만들기 (MagicSchool)",team:"미국 교사용 AI 서비스",score:0,date:"12.02",
-   sum:"교사용 AI 서비스 MagicSchool은 수업안, 누적 복습 수학 문제, 서술형 피드백, 정답지 붙은 학습지를 만드는 도구를 Claude API로 옮겼습니다. 자체 비교 시험에서 Claude가 더 도전적인 학습지와 더 믿을 만한 정답지를 만들었다고 합니다. 교사 700만 명, 학교·교육청 1만 3천 곳 이상이 씁니다.",
-   before:"교사가 문제와 정답지를 직접 작성",limit:"개발사가 낸 사례 글. 정답지는 반드시 사람이 검산",src:["Claude 고객 사례","https://claude.com/customers/magicschool"],
-   shot:[["me","일차방정식 누적 복습 문제 8개와 정답지를 만들어 줘. 지난주 단원도 2문제 섞어서."],["ai","문제 8개(지난 단원 2개 포함)와 풀이 정답지를 만들었습니다.\n예: \\(3x-5=2x+1\\) → \\(x=6\\)"]]},
-  {by:"디지털데일리",kind:"외부 사례",subj:"공통",tools:["자체 AI 도구"],t:"국내 교육 회사들의 'AI 조교' (비상교육·천재교육·윤선생)",team:"국내 교육 출판·에듀테크",score:0,date:"12.02",
+  ,{by:"한국출판인회의",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"책에 AI를 얼마나 썼는지 3단계로 표시하자 (한국출판인회의 권장 기준)",team:"국내 출판 단체",score:0,date:"12.02",
+   sum:"2026년 9월 한국출판인회의가 '독자를 위한 출판사와 저작자의 AI 사용 원칙'(5장 20조)을 발표했습니다. 책을 ① 인간 저작물(AI는 교정·교열·목차 정도만) ② AI 보조 저작물(AI 결과를 사람이 통제·검증) ③ AI 생성 출판물(사람 검증 없음)로 나누고, ②·③은 판권면 등에 표시하라고 권합니다. 저자는 원고를 넘길 때 AI를 어디에 얼마나 썼는지 알리고, 교육·아동 분야는 사람 검수를 더 강화하라고 했습니다.",
+   before:"AI를 어디에 얼마나 썼는지 기록이나 표시 기준이 없었음",limit:"법적 구속력 없는 권장 기준. 우리 교재의 표시 여부·방법은 회사가 따로 정해야 함",
+   use:"교재를 만들며 AI를 쓴 곳을 그때그때 기록해 두면, 나중에 판권면 표시나 검정·감수 때 근거 자료가 됩니다.",
+   src:["경향신문 2026.09.30","https://www.khan.co.kr/article/202609301145001/"],
+   steps:[["Claude 프로젝트 만들기","claude.ai 왼쪽 '프로젝트' → '새 프로젝트' → 이름: 'AI 사용 기록'. '프로젝트 지침'에 아래 문장을 붙여 넣습니다.","이 프로젝트에서 내가 작업을 맡길 때마다, 답 맨 끝에 'AI 사용 기록' 표를 붙여 줘.\n열: 날짜 | 교재·단원·쪽 | AI가 한 일(교정/초안/검산/요약) | 내가 고친 정도(그대로/일부/대부분) | 출판인회의 기준 단계(1~3)"],
+    ["평소처럼 일 시키기","교정·해설 초안 등 평소 일을 이 프로젝트 안에서 시킵니다.","3단원 개념 설명 초안을 중학생 눈높이로 다듬어 줘. (붙여넣기)","답 끝에 '2026.12.02 | 수학2 3단원 52쪽 | 문장 다듬기 | 일부 수정 | 1단계' 같은 표가 붙습니다."],
+    ["모아서 넘기기","원고를 넘길 때 프로젝트 대화에 아래처럼 요청해 기록을 한 번에 모읍니다.","이번 주 'AI 사용 기록' 표를 하나로 합쳐서 엑셀에 붙여 넣기 좋게 정리해 줘.","주간 기록표 하나가 나옵니다. 팀 공유 폴더에 함께 둡니다."]],
+   shot:[["me","내가 일 맡길 때마다 답 끝에 'AI 사용 기록' 표를 붙여 줘. 출판인회의 3단계 기준으로."],["ai","알겠습니다. 이제 답마다 날짜·쪽·AI가 한 일·사람이 고친 정도·단계를 표로 붙이겠습니다."],["me","3단원 개념 설명 초안 다듬어 줘."],["ai","(다듬은 글)\n─ AI 사용 기록 ─\n12.02 | 3단원 52쪽 | 문장 다듬기 | 일부 수정 | 1단계"]]},
+  {by:"기자협회보",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"교열을 AI에만 맡겼더니 정정 기사가 늘었다 (국내 일간지)",team:"국내 일간지",score:0,date:"12.02",
+   sum:"한 일간지가 2025년 업스테이지와 만든 교열 AI를 도입하고 연말에 교열팀을 없앴습니다. 기자협회보 집계로 '바로잡습니다'(정정) 게재가 2025년 9월 11건에서 12월 29건으로 늘었고, 노조 설문에서는 80%가 오탈자가 늘었다고 답했습니다(회사는 줄었다고 반박). AI가 문맥을 못 읽고 '12·3 비상계엄'을 '12·12'로 고치라고 한 예도 나왔습니다.",
+   before:"교열 전담 인력이 모든 기사를 확인",limit:"AI 교열은 사람 검수를 없애는 도구가 아니라 돕는 도구. 날짜·숫자·고유명사는 특히 약함",
+   use:"교재 교정에 AI를 쓸 때 'AI가 고친 곳'과 '사람이 꼭 볼 곳'을 나눠 받으면, 이 신문사 같은 실수를 줄일 수 있습니다.",
+   src:["기자협회보(다음 뉴스) 2026.01.22","https://v.daum.net/v/20260122082942952"],
+   steps:[["AI에게 고칠 범위를 정해 주기","Claude 채팅에 원고를 붙여 넣고, 고치는 것과 표시만 하는 것을 나눠 달라고 합니다.","아래 원고를 교정해 줘.\n- 맞춤법·띄어쓰기·문장 호응은 고치고, 원문/수정/이유를 표로.\n- 날짜·숫자·인명·지명·용어는 절대 고치지 말고 '확인 필요' 표로만 따로 보여 줘.\n(원고 붙여넣기)"],
+    ["두 표를 따로 확인","첫 표는 훑어보며 받아들이고, '확인 필요' 표는 원자료와 하나씩 대조합니다.","","표 1: 수정 12곳 / 표 2: 확인 필요 4곳(연도 2, 인명 1, 단위 1)"],
+    ["한 번 더 돌리지 말고 사람이 마무리","AI를 두세 번 돌리면 오히려 맞는 곳을 바꾸는 일이 생깁니다. 마지막 확인은 사람이 합니다.","",""]],
+   shot:[["me","교정해 줘. 날짜·숫자·인명은 고치지 말고 '확인 필요'로만 표시해."],["ai","표 1 · 수정 12곳 (원문 → 수정 → 이유)\n표 2 · 확인 필요 4곳"],["me","표 2의 '1919년 3월 1일'은 맞아. 나머지 3곳 출처 쪽만 알려 줘."],["ai","원고 18쪽·23쪽·31쪽입니다. 원자료와 대조해 주세요."]]},
+  {by:"Springer Nature",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"투고 원고의 가짜 참고문헌·이미지 조작을 AI로 거른다 (Springer Nature)",team:"글로벌 학술 출판사",score:0,date:"12.02",
+   sum:"세계적 학술 출판사 Springer Nature는 투고 시스템 안에 AI 도구 약 60개를 붙였습니다. 2025년 한 해 원고 평가 약 50만 건, 심사위원 추천 40만 건에 쓰였고, 이미지 조작·가짜 참고문헌·지어낸 문장 같은 문제를 2만 5천 건 걸러냈습니다. 2026년 10월에는 Google DeepMind와 Gemini 기반 심사 보조 도구 시제품도 시험 중이라고 밝혔습니다.",
+   before:"편집자가 원고마다 형식·윤리·참고문헌을 직접 확인",limit:"출판사 자체 발표 수치. 최종 판단은 항상 전문가가 한다고 명시",
+   use:"교재에 실린 통계·인용·사진 출처가 실제로 있는지 AI로 먼저 훑고, 의심되는 것만 사람이 확인하는 데 쓸 수 있습니다.",
+   src:["Springer Nature 보도자료 2026.03.12","https://group.springernature.com/br/group/media/press-releases/ai-tools-support-less-friction-and-increased-author-satisfaction/27849346"],
+   steps:[["웹 검색 켜기","claude.ai 입력창 아래 도구 버튼에서 '웹 검색'을 켭니다(실제 자료를 찾아봐야 하므로 꼭 필요).","",""],
+    ["출처 목록 붙여 넣고 확인 요청","교재의 출처·참고 자료 목록을 붙여 넣습니다.","아래 출처 목록을 하나씩 웹에서 찾아 확인해 줘.\n결과는 표로: 번호 | 찾음/못 찾음 | 실제 제목·연도·기관 | 내 목록과 다른 점 | 확인한 링크\n못 찾은 것은 지어내지 말고 '못 찾음'으로 둬.\n(출처 목록 붙여넣기)"],
+    ["'못 찾음'과 '다른 점'만 사람이 확인","AI가 찾은 링크를 눌러 직접 봅니다. 통계 수치는 원자료 쪽까지 확인합니다.","","예: 25개 중 22개 확인, 2개는 연도가 다름, 1개는 못 찾음"]],
+   shot:[["me","(웹 검색 켬) 교재 출처 목록 25개가 실제로 있는지 확인해 줘. 못 찾은 건 지어내지 마."],["ai","22개 확인 · 2개 연도 다름 · 1개 못 찾음\n표에 확인한 링크를 붙였습니다."],["me","연도 다른 2개는 원자료 몇 쪽인지 찾아 줘."],["ai","통계청 보도자료 3쪽, 국가통계포털 표 2입니다."]]},
+  {by:"Pearson",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"같은 문제를 수준별로 바로 바꿔 주는 교사용 AI (Pearson)",team:"글로벌 교육 출판사",score:0,date:"12.02",
+   sum:"세계 최대 교육 출판사 Pearson은 교사용 '스마트 수업 생성기'를 만들었는데, 교사들이 수업 준비가 아니라 수업 도중에 학생 수준에 맞춰 자료를 고치는 데 쓰는 것을 보고 작은 활동을 빨리 여러 번 만들 수 있게 다시 만들었습니다. 회사 내부 자료로는 AI 적응형 연습을 쓴 학생 6만 2천 명이 추가 공부 시간 없이 첫 숙달에 이를 가능성이 90% 높았습니다.",
+   before:"수준별 자료를 수업 전에 미리 여러 벌 만들어 둠",limit:"회사 내부 수치. 외부 전문가는 '플랫폼 안 행동이지 학습 효과는 아니다'라고 지적",
+   use:"교재의 대표 문제 하나로 기초·기본·심화 변형 문제를 빠르게 만들어 문제은행·평가 자료 초안으로 씁니다.",
+   src:["Fast Company 2026.08.17","https://www.fastcompany.com/91589122/how-pearson-is-trying-to-make-ai-actually-useful-for-students"],
+   steps:[["대표 문제 하나 고르기","교재에서 변형할 문제 하나를 정합니다. 예: \\(2x+3=11\\)을 푸는 일차방정식 문제.","",""],
+    ["수준별 변형 요청","Claude 채팅에 아래처럼 요청합니다.","아래 문제를 기초·기본·심화 3단계로 2문제씩 바꿔 줘.\n- 기초: 수를 작게, 한 단계로 풀리게\n- 기본: 원래 문제와 같은 수준\n- 심화: 괄호·분수 계수를 넣거나 문장제로\n각 문제에 정답과 풀이를 붙이고, 수식은 LaTeX로 써 줘.\n문제: \\(2x+3=11\\) 을 풀어라."],
+    ["정답 검산 시키기","만든 문제는 새 대화에서 다시 풀게 해 정답이 맞는지 교차 확인합니다.","아래 6문제를 처음 보는 것처럼 직접 풀고, 주어진 정답과 다르면 표시해 줘.","예: 심화 2번의 정답이 \\(x=\\frac{7}{2}\\)인지 다시 확인 필요"]],
+   shot:[["me","\\(2x+3=11\\) 문제를 기초·기본·심화로 2문제씩 바꾸고 정답·풀이 붙여 줘."],["ai","기초: \\(x+2=5\\) → \\(x=3\\)\n기본: \\(3x-4=11\\) → \\(x=5\\)\n심화: \\(2(x-1)+3=10\\) → \\(x=\\frac{9}{2}\\) …"],["me","새 대화에서 6문제 다시 풀어서 정답 맞는지 확인해 줘."],["ai","6문제 중 5문제 일치, 심화 2번은 풀이 셋째 줄 부호 확인 필요."]]},
+  {by:"McGraw Hill",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"출판사 교재를 Claude에 연결해 교사가 수업안을 만든다 (McGraw Hill)",team:"미국 교육 출판사",score:0,date:"12.02",
+   sum:"2026년 11월, 미국 교육 출판사 McGraw Hill이 학교가 구매한 자사 초중고 교육과정을 MCP라는 연결 방식으로 'Claude for Teachers'에 붙였습니다. 교사는 Claude 안에서 '우리 학교 교재 3단원으로 수업안 만들어 줘'처럼 요청하고, Claude는 그 교재 내용을 근거로 수업안·학습 도구를 만듭니다. 출판사 콘텐츠가 'AI가 읽는 교재'로 팔리기 시작한 사례입니다.",
+   before:"교사가 교재를 보며 수업 자료를 손으로 다시 만듦",limit:"미국 학교 대상 시범(베타) 단계, 효과 수치는 아직 없음",
+   use:"우리 교재도 'AI가 읽기 좋은 형태'로 만들면 어떤 서비스가 가능한지 미리 실험해 볼 수 있습니다(디지털 교재·지도서 기획 참고).",
+   src:["McGraw Hill 보도자료 2026.11.05","https://www.mheducation.com/about-us/news-insights/press-releases/mcgraw-hill-integrates-trusted-k-12-curriculum-into-anthropics-claude-for-teachers"],
+   steps:[["공개 자료로 프로젝트 만들기","회사 교재 대신 공개 자료로 실험합니다. 국가교육과정정보센터(ncic.re.kr)에서 해당 과목 교육과정 PDF를 내려받아 claude.ai '새 프로젝트'의 '파일'에 올립니다.","",""],
+    ["프로젝트 지침 넣기","프로젝트 지침에 역할과 규칙을 씁니다.","너는 중학교 수학 수업 설계 도우미야. 올린 교육과정 문서의 성취기준만 근거로 쓰고, 답에 해당 성취기준 번호를 꼭 밝혀 줘. 문서에 없는 내용은 '문서에 없음'이라고 해."],
+    ["수업안 요청","교사가 하듯이 요청해 봅니다.","중2 일차함수 그래프 단원 45분 수업안을 만들어 줘. 도입 5분·개념 15분·활동 20분·정리 5분, 활동은 모둠 활동으로.","성취기준 번호가 붙은 수업안이 나옵니다. 우리 교재를 연결하면 이 답이 어떻게 달라질지 기획 회의 자료로 씁니다."]],
+   shot:[["me","(교육과정 PDF를 올린 프로젝트에서) 중2 일차함수 그래프 45분 수업안 만들어 줘."],["ai","[9수02-xx] 근거\n도입 5분: 택시 요금 그래프\n개념 15분: 기울기·y절편\n활동 20분: 모둠별 그래프 그리기\n정리 5분: 확인 문제 2개"],["me","문서에 없는 내용도 넣었어?"],["ai","활동 예시(택시 요금)는 문서에 없는 제 제안입니다. 표시해 두었습니다."]]},
+  {by:"Anthropic",kind:"외부 사례",subj:"공통",tools:["Claude","Claude Code"],t:"매일 오후 4시, 폴더 속 새 자료를 AI가 알아서 정리 (Claude for Teachers)",team:"미국 초중고 교사",score:0,date:"12.02",
+   sum:"Anthropic이 2026년 7월 미국 교사에게 무료로 연 'Claude for Teachers'의 공식 예시입니다. 교사가 이름을 지운 학생 '확인 문제(출구 티켓)' 답안을 폴더에 넣어 두면, 매일 오후 4시에 Claude가 예약 작업으로 읽고 많이 틀린 개념을 정리해 다음 날 다시 가르칠 내용을 뽑아 줍니다.",
+   before:"수업 끝나고 교사가 답안을 하나씩 넘겨 봄",limit:"Claude for Teachers는 미국 교사 대상. 예약 작업은 PC가 켜져 있어야 돌아감. 학생 개인정보는 넣지 말 것",
+   use:"업체 납품 폴더나 '검수대기' 폴더에 새로 들어온 파일을 매일 정해진 시간에 자동으로 훑고 요약 받는 데 그대로 응용할 수 있습니다.",
+   src:["Anthropic 2026.07.14 (11.13 수정)","https://www.anthropic.com/news/claude-for-teachers"],
+   steps:[["폴더 정하기","PC에 '검수대기' 같은 폴더를 만들고, 매일 새 파일(교정지 PDF, 업체 납품 파일 등)이 들어오게 합니다.","",""],
+    ["Claude 데스크톱 앱에서 예약 작업 만들기","Claude 데스크톱 앱(Cowork)에서 그 폴더를 연결하고 예약 작업을 요청합니다.","매일 오후 4시에 'D:\\검수대기' 폴더를 확인해 줘.\n- 오늘 새로 들어온 파일만 읽기\n- 파일별 3줄 요약, 눈에 띄는 오류(오탈자·쪽 번호·빈 쪽) 목록\n- 결과를 같은 폴더의 '오늘의검수_날짜.md'로 저장\n- 원본 파일은 절대 고치지 말 것"],
+    ["다음 날 아침 확인","출근하면 '오늘의검수' 파일만 열어 봅니다.","","예: 새 파일 6개, 쪽 번호 누락 1건, 빈 쪽 2건"]],
+   shot:[["me","매일 오후 4시에 '검수대기' 폴더 새 파일을 읽고 오류 목록을 '오늘의검수' 파일로 저장해 줘. 원본은 건드리지 마."],["ai","예약 작업을 만들었습니다. 매일 16:00에 실행됩니다."],["me","(다음 날) 어제 결과 보여 줘."],["ai","새 파일 6개 · 쪽 번호 누락 1건(3단원 2교 41쪽) · 빈 쪽 2건"]]},
+  {by:"MagicSchool",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"교사 700만 명이 쓰는 학습지·정답지 자동 제작 (MagicSchool)",team:"미국 교사용 AI 서비스",score:0,date:"12.02",
+   sum:"미국 교사용 AI 서비스 MagicSchool은 수업안, 누적 복습 수학 문제, 서술형 피드백, 정답지 붙은 학습지를 만드는 도구를 Claude로 옮겼습니다. 자체 비교 시험에서 Claude가 더 도전적인 학습지와 더 믿을 만한 정답지를 만들었다고 합니다. 교사 700만 명, 학교·교육청 1만 3천 곳 이상이 씁니다.",
+   before:"교사가 문제와 정답지를 직접 작성",limit:"개발사가 낸 사례 글. AI가 만든 정답지는 반드시 다시 검산",
+   use:"단원 끝 '누적 복습' 페이지 초안을 만들 때, 지난 단원 문제를 섞는 규칙을 AI에 주고 초안+정답지를 받은 뒤 검산만 사람이 합니다.",
+   src:["Claude 고객 사례","https://claude.com/customers/magicschool"],
+   steps:[["누적 복습 학습지 요청","Claude 채팅에 단원 범위와 섞는 비율을 정해 줍니다.","중1 일차방정식 단원 누적 복습 학습지를 만들어 줘.\n- 8문제: 이번 단원 6 + 지난 단원(정수와 유리수) 2\n- 쉬움 3 · 보통 3 · 어려움 2\n- 정답지는 따로, 풀이 포함\n- 수식은 LaTeX로"],
+    ["정답지 검산","새 대화를 열어 정답지만 다시 검산시킵니다(같은 대화에서는 자기 답을 그대로 믿기 쉬움).","아래 8문제를 직접 풀고 주어진 정답과 비교해 줘. 다르면 어느 줄에서 달라지는지 알려 줘.","예: 7번 정답 \\(x=-3\\) 확인, 8번은 풀이 둘째 줄 이항 부호 오류"],
+    ["워드·한글로 옮기기","결과를 표 형태로 달라고 하면 복사해 붙이기 쉽습니다.","문제와 정답을 2열 표로 다시 정리해 줘.",""]],
+   shot:[["me","중1 일차방정식 누적 복습 8문제(지난 단원 2문제 섞기)와 정답지 만들어 줘."],["ai","문제 8개와 풀이 정답지를 만들었습니다.\n예: \\(3x-5=2x+1\\) → \\(x=6\\)"],["me","(새 대화) 이 8문제 직접 풀어서 정답 맞는지 확인해 줘."],["ai","7문제 일치, 8번 풀이 둘째 줄 부호 오류 → 정답 수정 필요"]]},
+  {by:"디지털데일리",kind:"외부 사례",subj:"공통",tools:["Claude"],t:"국내 교육 회사들의 'AI 조교'와 문항 생성 (비상교육·천재교육·윤선생)",team:"국내 교육 출판·에듀테크",score:0,date:"12.02",
    sum:"비상교육 '올비아'는 AI 조교가 수업 녹화를 이러닝 콘텐츠로 자동 편집하고 학생 질문에 답합니다. 윤선생 'AI 실험실'은 학년별 문법 문제 생성(그래머봇), 지문 기반 내신 대비 문항 생성, 영작 첨삭을 합니다. 천재교육 T셀파는 교사가 AI 저작 도구로 맞춤 교재를 만들어 주문형으로 인쇄하는 워크숍을 열었습니다.",
-   before:"문항·교재를 편집자·교사가 모두 직접 제작",limit:"기업 취재 기사라 효과 수치·사용 모델은 공개되지 않음",src:["디지털데일리 2026.03.16","https://www.ddaily.co.kr/page/view/2026031615334568593"],
-   shot:[["me","이 영어 지문으로 내신 대비 문항 5개를 만들어 줘. 유형은 주제·빈칸·어법."],["ai","주제 1 · 빈칸 2 · 어법 2문항과 정답·해설을 만들었습니다."]]},
-  {by:"UK AOP",kind:"외부 사례",subj:"공통",tools:["Gemini"],t:"영국 디지털 출판사 4곳의 AI 활용 (BuzzFeed UK·BBC 등)",team:"영국 온라인 출판 협회",score:0,date:"12.02",
-   sum:"BuzzFeed UK는 유행 정리·대본 초안·리포트에 AI를 써서 작업 시간을 70% 줄였다고 합니다(최종 판단은 사람). Haymarket은 Google Workspace의 Gemini로 요약·회의록·자료 조사·발표 자료를 만들고, Which?는 Descript로 녹취·편집을 합니다. 협회 설문에서 디지털 출판사의 64%가 업무 개선에 AI를 쓰고 있습니다.",
-   before:"자료 조사·회의록·초안을 사람이 처음부터 작성",limit:"결과물이 비슷하고 뻔한 문장으로 흐를 수 있어 사람이 꼭 다듬어야 함. 좁은 불편부터 시작하라고 조언",src:["UK AOP 2026.02.25","https://www.ukaop.org/digital-publishing-awards/news/ai-in-digital-publishing-four-use-cases-and-four-essential-learnings"],
-   shot:[["me","오늘 회의 녹음을 요약하고, 할 일을 담당자별로 정리해 줘."],["ai","결정 3건, 할 일 5건(담당·기한 포함)으로 정리했습니다."]]},
-  {by:"THU-MAIC",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"주제·문서만 넣으면 슬라이드·퀴즈·AI 교사 수업 (OpenMAIC)",team:"칭화대 연구팀 · MIT 라이선스",score:0,date:"12.02",
-   sum:"GitHub 별 4.3만 개(12/2 기준)의 인기 저장소입니다. 주제나 문서를 넣으면 슬라이드, 퀴즈, 시뮬레이션, AI 교사·학생이 함께하는 수업을 만들고, PPTX나 오프라인 HTML로 내보냅니다. 단원 자료로 '스마트PPT'·수업 시안을 빠르게 만들어 보는 데 참고할 만합니다.",
-   before:"수업 슬라이드·퀴즈를 따로따로 제작",limit:"MIT라 가져다 써도 되지만, 회사 PC 설치·회사 원고 입력은 보안 승인 후",src:["GitHub THU-MAIC/OpenMAIC","https://github.com/THU-MAIC/OpenMAIC"],
-   shot:[["me","중학교 일차함수 그래프 단원으로 20분짜리 수업을 만들어 줘. 퀴즈 3개 포함."],["ai","슬라이드 8장, 퀴즈 3개, 기울기 바꿔 보기 시뮬레이션을 만들었습니다. PPTX로 내보낼까요?"]]},
-  {by:"HKUDS",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"자료를 넣어 만드는 개인 맞춤 AI 튜터 (DeepTutor)",team:"홍콩대 연구팀 · Apache-2.0",score:0,date:"12.02",
-   sum:"GitHub 별 4.2만 개(12/2 기준). 학습 자료를 바탕으로 학생 한 명 한 명에게 맞춰 질문에 답하고 문제를 내는 튜터입니다. 우리 교재로 '교재 속 AI 선생님'을 만들면 어떤 모습일지 시험해 보는 데 좋습니다.",
-   before:"교재 질문은 교사·고객센터가 직접 답변",limit:"설치에 개발 지식이 필요. 교재 내용을 넣을 때는 회사 승인 필요",src:["GitHub HKUDS/DeepTutor","https://github.com/HKUDS/DeepTutor"],
-   shot:[["me","이 단원 개념 정리 PDF로 학생 질문에 답해 주는 튜터를 만들어 줘."],["ai","자료를 읽었습니다. 학생이 틀린 문제를 올리면 개념 위치와 비슷한 문제를 함께 알려 줍니다."]]},
-  {by:"cathrynlavery",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"Claude Code·Codex로 편집 디자인 도식 52종 만들기 (diagram-design)",team:"개인 개발자 · MIT 라이선스",score:0,date:"12.02",
-   sum:"GitHub 별 6만 개(12/2 기준). Claude Code·Codex 같은 AI에 '편집 디자인 감각'을 넣어 주는 스킬로, 순서도·비교표·타임라인 등 52가지 도식을 깔끔한 HTML·SVG로 그립니다. 교재 개념 정리 도식이나 교육 자료 그림 시안에 바로 써 볼 만합니다.",
-   before:"도식 시안을 디자이너에게 요청하거나 파워포인트로 직접 그림",limit:"최종 인쇄용은 디자이너 확인 필요",src:["GitHub cathrynlavery/diagram-design","https://github.com/cathrynlavery/diagram-design"],
-   shot:[["me","교정 작업 순서(초교→재교→삼교→OK)를 도식으로 그려 줘."],["ai","가로 흐름도 SVG를 만들었습니다. 단계마다 담당과 기간을 넣었습니다."]]},
-  {by:"Orkas-AI",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"내 PC에서 도는 AI 팀: 글쓰기·PPT·엑셀·PDF 담당 (Orkas)",team:"오픈소스 · MIT 라이선스",score:0,date:"12.02",
-   sum:"GitHub 별 7천 개(12/2 기준)로 11월에 빠르게 뜬 데스크톱 앱입니다. '지휘자' AI가 글쓰기·PPT 만들기·Word/Excel/PDF 처리 등 16명의 전문 AI에게 일을 나눠 줍니다. 자료가 내 PC에 남는 방식이라 '여러 AI가 역할을 나눠 일하는 구조'를 보여 주는 예로 좋습니다.",
-   before:"한 AI 채팅에 모든 일을 차례로 시킴",limit:"새 프로젝트라 안정성 확인 필요. 회사 PC 설치는 보안 승인 후",src:["GitHub Orkas-AI/Orkas","https://github.com/Orkas-AI/Orkas"],
-   shot:[["me","이 회의 메모로 보고서 초안(Word)과 발표 자료 5장(PPT)을 만들어 줘."],["ai","글쓰기 담당이 보고서를, PPT 담당이 슬라이드 5장을 만들었습니다."]]},
-  {by:"cjpais",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"인터넷 없이 내 PC에서 받아쓰기 (Handy)",team:"오픈소스 · MIT 라이선스",score:0,date:"12.02",
-   sum:"GitHub 별 3.5만 개(12/2 기준). 단축키를 누르고 말하면 글자로 바꿔 주는 무료 받아쓰기 앱으로, 완전히 오프라인으로 돕니다. 음성이 밖으로 나가지 않아 회의 메모·필자 통화 정리처럼 민감한 말을 글로 옮길 때 쓸 만합니다.",
-   before:"회의·통화 내용을 손으로 받아 적음",limit:"한국어 인식 품질은 직접 시험해 봐야 함",src:["GitHub cjpais/Handy","https://github.com/cjpais/Handy"],
-   shot:[["me","(단축키 누르고) 3단원 2교 수정 사항, 18쪽 그림 번호 바꾸기, 22쪽 오탈자 두 곳."],["ai","3단원 2교 수정 사항: 18쪽 그림 번호 바꾸기, 22쪽 오탈자 두 곳."]]},
-  {by:"mvanhorn",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"최근 30일 반응을 한 번에 조사하는 스킬 (last30days)",team:"개인 개발자 · MIT 라이선스",score:0,date:"12.02",
-   sum:"GitHub 별 7.3만 개(12/2 기준). AI 에이전트에 넣는 스킬로, 주제 하나를 주면 Reddit·X·YouTube·웹에서 최근 30일 이야기를 모아 요약합니다. 새 교육 정책·AI 도구에 대해 교사·학부모 반응을 빠르게 훑을 때 참고할 만합니다.",
-   before:"검색창·커뮤니티를 하나씩 돌며 반응 수집",limit:"해외 사이트 중심이라 국내 반응은 따로 조사. 원문 링크로 사실 확인",src:["GitHub mvanhorn/last30days-skill","https://github.com/mvanhorn/last30days-skill"],
-   shot:[["me","'AI 디지털교과서'에 대한 최근 30일 해외 교사 반응을 정리해 줘."],["ai","긍정 3가지·우려 3가지로 정리했습니다. 출처 링크 12개를 붙였습니다."]]},
-  {by:"heygen-com",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"글로 지시하는 AI 영상 편집기 (HyperFrames)",team:"HeyGen · Apache-2.0",score:0,date:"12.02",
-   sum:"GitHub 별 9.3만 개(12/2 기준). 영상 편집을 글로 지시하면 장면을 HTML로 만들고 MP4로 뽑아 줍니다. 교재 홍보 영상이나 개념 설명 짧은 영상 시안을 편집 프로그램 없이 만들어 볼 수 있습니다.",
-   before:"영상은 외주나 편집 프로그램으로만 제작",limit:"상업 이용 시 들어가는 그림·음악 저작권은 따로 확인",src:["GitHub heygen-com/hyperframes","https://github.com/heygen-com/hyperframes"],
-   shot:[["me","피타고라스 정리 설명 30초 영상을 만들어 줘. 직각삼각형 그림에 \\(a^2+b^2=c^2\\)가 나타나게."],["ai","장면 4개(그림 → 정사각형 → 넓이 비교 → 식)로 MP4를 만들었습니다."]]},
-  {by:"zhouxiaoka",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"긴 강의 영상을 자막 붙은 짧은 영상으로 (AutoClip)",team:"오픈소스 · MIT 라이선스",score:0,date:"12.02",
-   sum:"GitHub 별 1만 개(12/2 기준). 긴 강의·인터뷰 영상을 넣으면 핵심 구간을 잘라 자막·표지·소개 글까지 붙인 짧은 영상을 만듭니다. 교재 연계 강의 영상을 개념별 짧은 클립으로 나누는 일에 응용할 수 있습니다.",
-   before:"강의 영상을 직접 보며 구간을 잘라 냄",limit:"중국어 화면이 먼저라 설정에 시간이 듦. 영상 저작권 확인 필요",src:["GitHub zhouxiaoka/autoclip","https://github.com/zhouxiaoka/autoclip"],
-   shot:[["me","50분 강의 영상을 개념별 1분 클립으로 나눠 줘."],["ai","클립 9개를 만들었습니다. 각 클립에 제목·자막을 붙였습니다."]]},
-  {by:"infiniflow",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"우리 문서를 근거로 답하는 사내 검색 챗봇 기반 (RAGFlow)",team:"InfiniFlow · Apache-2.0",score:0,date:"12.02",
-   sum:"GitHub 별 9.4만 개(12/2 기준). 문서를 넣어 두면 AI가 그 문서에서 근거를 찾아 답하게 하는 엔진(RAG)입니다. 표기 원칙·편집 기준표·검수 체크리스트를 넣어 '기준표에 물어보는 챗봇'을 만드는 구조를 이해하는 데 좋은 예입니다.",
-   before:"기준 문서를 직접 찾아 펼쳐 봄",limit:"서버 설치가 필요해 개발 지원과 보안 승인이 있어야 함",src:["GitHub infiniflow/ragflow","https://github.com/infiniflow/ragflow"],
-   shot:[["me","표기 원칙에서 '단위 띄어쓰기' 규칙을 찾아 줘."],["ai","표기 원칙 4.2항을 찾았습니다. 규칙 원문과 근거 문서 쪽을 함께 보여 드립니다."]]},
-  {by:"thedotmack",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"Claude Code가 지난 작업을 기억하게 (claude-mem)",team:"개인 개발자 · Apache-2.0",score:0,date:"12.02",
-   sum:"GitHub 별 12만 개(12/2 기준). Claude Code 같은 에이전트가 세션이 끝나도 지난 작업 내용을 기억하게 해 주는 도구입니다. 같은 교재를 여러 날에 걸쳐 검수할 때 '어제 어디까지 봤는지, 어떤 기준을 정했는지'를 매번 다시 설명하지 않아도 됩니다.",
-   before:"새 대화마다 작업 상황을 처음부터 다시 설명",limit:"기억이 쌓이면 틀린 내용도 남을 수 있어 가끔 정리 필요",src:["GitHub thedotmack/claude-mem","https://github.com/thedotmack/claude-mem"],
-   shot:[["me","어제 하던 3단원 해설 검수 이어서 해 줘."],["ai","어제 기록: 3단원 12쪽까지 완료, '등호 정렬' 기준 추가함. 13쪽부터 이어서 봅니다."]]}
-
+   before:"문항·교재를 편집자·교사가 모두 직접 제작",limit:"기업 취재 기사라 효과 수치·사용 모델은 공개되지 않음",
+   use:"경쟁사들이 '지문 → 문항 자동 생성'을 서비스로 내고 있으니, 우리도 문항 초안 제작에 같은 방식을 써 보고 품질 기준을 미리 세워 둘 만합니다.",
+   src:["디지털데일리 2026.03.16","https://www.ddaily.co.kr/page/view/2026031615334568593"],
+   steps:[["지문과 문항 조건 주기","Claude 채팅에 지문을 붙이고 유형·개수·형식을 정확히 줍니다(영어 예시, 과목만 바꿔 쓰면 됨).","아래 영어 지문으로 내신형 5문항을 만들어 줘.\n- 유형: 주제 1, 빈칸 2, 어법 2\n- 5지선다, 정답 위치는 고르게\n- 각 문항에 정답·해설·오답 이유\n(지문 붙여넣기)"],
+    ["우리 기준으로 점검","만든 문항을 우리 팀 문항 검수 기준으로 다시 보게 합니다.","방금 문항을 아래 기준으로 점검해 표로 보여 줘: 정답이 하나뿐인가 / 지문에 근거가 있는가 / 선택지 길이가 비슷한가 / 교육과정 어휘 범위 안인가","기준별 O/X 표와 고칠 점이 나옵니다."],
+    ["사람이 최종 선택","좋은 문항만 골라 다듬습니다. AI 문항은 '초안'으로만 씁니다.","",""]],
+   shot:[["me","이 영어 지문으로 내신형 5문항 만들어 줘. 주제 1·빈칸 2·어법 2, 해설과 오답 이유 포함."],["ai","5문항과 정답·해설을 만들었습니다. 정답 위치: ②④①⑤③"],["me","우리 검수 기준(정답 하나뿐·지문 근거·선택지 길이·어휘 범위)으로 점검해 줘."],["ai","빈칸 2번: 정답이 둘일 수 있음(③도 가능) → 선택지 수정 제안"]]},
+  {by:"UK AOP",kind:"외부 사례",subj:"공통",tools:["Gemini","Claude"],t:"회의록·자료 조사·초안을 AI로, 작업 시간 70% 단축 (영국 디지털 출판사들)",team:"영국 온라인 출판 협회",score:0,date:"12.02",
+   sum:"영국 온라인 출판 협회(AOP)가 정리한 사례입니다. BuzzFeed UK는 유행 정리·대본 초안·리포트에 AI를 써 작업 시간을 70% 줄였고(최종 판단은 사람), Haymarket은 Google Workspace의 Gemini로 요약·회의록·자료 조사·발표 자료를 만듭니다. 협회 설문에서 디지털 출판사의 64%가 업무 개선에 AI를 쓰고 있습니다.",
+   before:"자료 조사·회의록·초안을 사람이 처음부터 작성",limit:"결과물이 비슷하고 뻔한 문장으로 흐를 수 있어 사람이 꼭 다듬어야 함",
+   use:"팀 회의 녹음 → 받아쓰기 → AI 정리를 묶으면, 회의 끝나고 10분 안에 결정 사항·할 일 표를 공유할 수 있습니다.",
+   src:["UK AOP 2026.02.25","https://www.ukaop.org/digital-publishing-awards/news/ai-in-digital-publishing-four-use-cases-and-four-essential-learnings"],
+   steps:[["회의 받아쓰기","회의를 녹음해 글로 바꿉니다(휴대폰 녹음 앱의 받아쓰기, 또는 아래 'Handy' 사례의 오프라인 받아쓰기).","",""],
+    ["Claude에 정리 요청","받아쓴 글을 붙여 넣고 형식을 정해 줍니다.","아래 회의 받아쓰기를 정리해 줘.\n1) 결정된 것 (번호 목록)\n2) 할 일 표: 할 일 | 담당 | 기한\n3) 다음 회의 때 다시 볼 것\n이름은 '담당 A, B'처럼 가려 줘.\n(받아쓰기 붙여넣기)"],
+    ["확인 후 공유","담당·기한이 맞는지 본 뒤 팀 메신저에 올립니다.","","예: 결정 3건, 할 일 5건, 다음 회의 안건 2건"]],
+   shot:[["me","회의 받아쓰기 붙일게. 결정 사항, 할 일(담당·기한) 표, 다음 회의 안건으로 정리해 줘."],["ai","결정 3건\n할 일 5건 (담당 A·B·C, 기한 포함)\n다음 회의 안건 2건"],["me","할 일 표만 메신저에 붙이기 좋게 줄여 줘."],["ai","① 3단원 2교 회신 — A — 12/5\n② 표지 시안 확인 — B — 12/6 …"]]},
+  {by:"OpenMAIC",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"주제만 넣으면 슬라이드·퀴즈·AI 선생님이 있는 수업을 만들어 줌 (OpenMAIC)",team:"칭화대 연구팀 · MIT 라이선스",score:0,date:"12.02",
+   sum:"GitHub 별 4.3만 개(12/2 기준)의 인기 오픈소스입니다. 내 PC에 설치한 뒤 브라우저에서 주제나 문서를 넣으면, 슬라이드·퀴즈·시뮬레이션과 AI 선생님·학생이 함께하는 '수업'을 한 번에 만들어 주고 PPTX나 HTML로 내보냅니다. 화면은 한국어를 포함한 여러 언어를 지원합니다.",
+   before:"수업 슬라이드·퀴즈·활동을 따로따로 기획·제작",limit:"설치가 무거운 편(Node 22, Docker, AI API 키 필요). 회사 PC는 보안 승인 후. 교재 원문 대신 단원명·성취기준으로 시험",
+   use:"단원 도입 수업이나 '스마트PPT' 기획안을 빠르게 뽑아 보고, 사람이 다듬는 시안으로 씁니다.",
+   src:["GitHub THU-MAIC/OpenMAIC","https://github.com/THU-MAIC/OpenMAIC"],
+   steps:[["준비물","개인 PC에 Claude Code(또는 Codex), Docker Desktop을 설치하고, AI API 키(Anthropic 또는 OpenAI)를 하나 준비합니다.","",""],
+    ["Claude Code에게 설치 맡기기","빈 폴더에서 Claude Code를 열고 아래처럼 말합니다. 설치 명령은 AI가 대신 실행합니다.","https://github.com/THU-MAIC/OpenMAIC 를 이 폴더에 설치하고 실행해 줘.\n- README의 Quick start 순서대로(pnpm install → .env.local 만들기 → pnpm db:up → pnpm dev)\n- AI는 Anthropic을 쓰게 설정하고, API 키 넣는 자리는 내가 직접 넣게 알려 줘\n- 끝나면 접속 주소를 알려 줘","'http://localhost:3000 에서 실행 중입니다'라는 안내가 나옵니다."],
+    ["브라우저에서 수업 만들기","localhost:3000을 열고 언어를 한국어로 바꾼 뒤 주제를 넣습니다.","중학교 2학년 일차함수 그래프 20분 수업. 기울기와 y절편 개념 설명, 기울기를 바꿔 보는 시뮬레이션, 확인 퀴즈 3개 포함.","슬라이드 8장, 퀴즈 3개, 시뮬레이션 1개가 있는 수업이 만들어집니다."],
+    ["내보내기","수업 화면에서 PPTX로 내보내 파워포인트에서 다듬습니다.","",""]],
+   shot:[["me","(Claude Code) github.com/THU-MAIC/OpenMAIC 설치하고 실행해 줘. 키는 내가 넣을게."],["ai","설치 완료. .env.local의 ANTHROPIC_API_KEY 자리에 키를 넣어 주세요.\n→ http://localhost:3000 실행 중"],["me","(OpenMAIC 화면) 중2 일차함수 그래프 20분 수업, 시뮬레이션·퀴즈 3개"],["ai","슬라이드 8장 · 기울기 시뮬레이션 · 퀴즈 3개\n[PPTX 내보내기]"]]},
+  {by:"DeepTutor",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"내 자료로 공부시키는 개인 맞춤 AI 튜터 (DeepTutor)",team:"홍콩대 연구팀 · Apache-2.0",score:0,date:"12.02",
+   sum:"GitHub 별 4.2만 개(12/2 기준). 내 PC에 설치하고 PDF 같은 학습 자료를 '지식 베이스'로 넣으면, 그 자료를 근거로 질문에 답하고 문제를 내 주는 튜터가 됩니다. 브라우저 화면과 명령어 둘 다 씁니다.",
+   before:"교재 관련 질문은 교사·고객센터가 직접 답변",limit:"Python 3.11 이상·Node 20 이상 필요. 한국어 지원은 공식 언급이 없어 직접 시험 필요. 교재 원문은 회사 승인 후",
+   use:"'교재 속 AI 선생님'을 만들면 어떤 답이 나오는지, 우리 개념 설명 문서로 미리 실험해 보는 데 씁니다.",
+   src:["GitHub HKUDS/DeepTutor","https://github.com/HKUDS/DeepTutor"],
+   steps:[["Claude Code에게 설치 맡기기","README에 실린 설치 요청문을 한국어로 그대로 씁니다.","https://github.com/HKUDS/DeepTutor 를 내 PC에 설치하고 설정해 줘.\n- pip install -U deeptutor → deeptutor init → deeptutor start 순서로\n- 끝나면 접속 주소를 알려 줘","'http://127.0.0.1:3782 에서 실행 중' 안내가 나옵니다."],
+    ["AI 연결","브라우저에서 127.0.0.1:3782 → 설정(Settings) → Providers에서 Anthropic 등 API 키를 넣고, 언어 모델을 고릅니다.","",""],
+    ["자료 넣기","지식 베이스(Knowledge base)를 만들고 내가 쓴 개념 정리 PDF를 올립니다. Claude Code에 시켜도 됩니다.","deeptutor kb create 일차함수 --doc 개념정리.pdf 를 실행해 줘."],
+    ["학생처럼 질문하기","튜터 화면에서 학생 질문을 넣어 봅니다.","\\(y=2x+1\\) 에서 기울기가 왜 2인지 중학생에게 설명해 줘. 내가 올린 자료 몇 쪽 내용인지도 알려 줘.","자료 쪽수를 근거로 든 설명과 비슷한 연습 문제가 나옵니다."]],
+   shot:[["me","(Claude Code) github.com/HKUDS/DeepTutor 설치하고 실행해 줘."],["ai","pip install -U deeptutor → init → start 완료\n→ http://127.0.0.1:3782"],["me","(DeepTutor) \\(y=2x+1\\)에서 기울기가 왜 2인지 설명해 줘."],["ai","x가 1 늘 때 y가 2 늘기 때문이에요. (개념정리.pdf 4쪽)\n연습: \\(y=3x-2\\)의 기울기는?"]]},
+  {by:"diagram-design",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"Claude Code에 설치해 '이거 도식으로 그려줘' 하면 깔끔한 도식이 나옴 (diagram-design)",team:"개인 개발자 · MIT 라이선스",score:0,date:"12.02",
+   sum:"GitHub 별 6만 개(12/2 기준). Claude Code·Codex에 설치하는 스킬(플러그인)입니다. 설치하면 '흐름도 그려 줘'처럼 말만 해도 순서도·비교표·타임라인 등 52가지 도식을 잡지 수준 디자인의 HTML·SVG 파일 하나로 만들어 줍니다.",
+   before:"도식 시안을 디자이너에게 요청하거나 파워포인트로 직접 그림",limit:"인쇄용 최종본은 디자이너 확인 필요. PNG로 뽑으려면 추가 설치(Playwright) 필요",
+   use:"교재 개념 정리 도식, 단원 구성도, 업무 흐름도(교정 순서 등) 시안을 몇 분 만에 만들어 회의·디자이너 요청 자료로 씁니다.",
+   src:["GitHub cathrynlavery/diagram-design","https://github.com/cathrynlavery/diagram-design"],
+   steps:[["Claude Code에 설치","Claude Code를 열고 아래 두 줄을 차례로 입력합니다(채팅창에 그대로 입력).","/plugin marketplace add cathrynlavery/diagram-design\n/plugin install diagram-design@diagram-design","설치 완료 메시지가 나옵니다. Codex는 'codex plugin marketplace add cathrynlavery/diagram-design' 후 'codex plugin add diagram-design@diagram-design'."],
+    ["그려 달라고 말하기","설치한 폴더에서 평소처럼 말합니다.","diagram-design으로 교정 작업 흐름도를 그려 줘.\n원고 입고 → 초교 → 재교 → 삼교 → OK교 → 인쇄\n단계마다 담당(편집자/업체/디자이너)과 보통 걸리는 기간을 넣고, '교정흐름.html'로 저장해 줘.","'교정흐름.html' 파일이 생깁니다. 더블클릭하면 브라우저에서 도식이 보입니다."],
+    ["고치고 내보내기","말로 고치고, 필요하면 SVG로 뽑아 디자이너에게 넘깁니다.","삼교 단계를 빨간색으로 강조하고, SVG 파일로도 내보내 줘.",""]],
+   shot:[["me","/plugin marketplace add cathrynlavery/diagram-design\n/plugin install diagram-design@diagram-design"],["ai","diagram-design 설치 완료"],["me","diagram-design으로 교정 흐름도 그려 줘: 원고 입고→초교→재교→삼교→OK교→인쇄, 담당·기간 포함"],["ai","교정흐름.html을 만들었습니다. 가로 흐름도, 6단계, 단계별 담당·기간 표시"]]},
+  {by:"Orkas",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"설치형 앱 하나로 '보고서 Word + 발표 PPT'를 AI 팀이 나눠 만듦 (Orkas)",team:"오픈소스 · MIT 라이선스",score:0,date:"12.02",
+   sum:"GitHub 별 7천 개(12/2 기준)로 11월에 빠르게 뜬 데스크톱 앱입니다. 설치 파일만 내려받으면 되고, '지휘자' AI가 목표를 할 일로 쪼개 글쓰기·PPT·엑셀·PDF 담당 AI들에게 나눠 맡깁니다. 내 PC에서 돌아 자료가 PC에 남습니다.",
+   before:"한 AI 채팅에 보고서·PPT·표 작업을 차례로 하나씩 시킴",limit:"새 프로젝트라 안정성 확인 필요. 무료 크레딧(500) 이후엔 내 API 키나 유료 필요. 한국어 지원 공식 언급 없음",
+   use:"팀 보고처럼 '메모 → 보고서 + 발표 자료'를 한 번에 만들어야 할 때 초안 작업 시간을 줄입니다.",
+   src:["GitHub Orkas-AI/Orkas","https://github.com/Orkas-AI/Orkas"],
+   steps:[["설치 파일 받기","orkas.ai 다운로드 페이지(GitHub README의 Download 버튼)에서 Windows 10 이상 또는 macOS 12 이상용 설치 파일을 받아 설치합니다. 명령어가 필요 없습니다.","",""],
+    ["로그인·AI 고르기","앱을 열고 로그인하면 기본 모델 무료 크레딧 500이 주어집니다. 내 키를 쓰려면 설정 → AI Providers에 Claude 키를 넣습니다.","",""],
+    ["목표 한 줄로 맡기기","채팅창에 결과물을 구체적으로 말합니다.","아래 회의 메모로 두 가지를 만들어 줘.\n1) 결과 보고서 Word 1장 ('합니다'체, 제목·요약·세부·다음 할 일)\n2) 발표용 PPT 5장 (장마다 핵심 한 줄 + 그림 자리)\n(회의 메모 붙여넣기)","지휘자가 할 일 목록을 보여 주고, 글쓰기 담당·PPT 담당이 각각 파일을 만듭니다."]],
+   shot:[["me","회의 메모로 보고서 Word 1장과 발표 PPT 5장 만들어 줘."],["ai","[지휘자] 할 일 3개로 나눴습니다\n① 요약 정리 → 글쓰기 담당\n② 보고서.docx → 문서 담당\n③ 발표.pptx → PPT 담당"],["me","PPT 3장 그래프를 막대그래프로 바꿔 줘."],["ai","발표.pptx 3장을 수정했습니다."]]},
+  {by:"Handy",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"인터넷 없이 단축키 누르고 말하면 글자로 입력 (Handy)",team:"오픈소스 · MIT 라이선스",score:0,date:"12.02",
+   sum:"GitHub 별 3.5만 개(12/2 기준). 무료 받아쓰기 앱으로, 단축키를 누른 채 말하고 떼면 지금 커서가 있는 곳(워드·한글·메신저 어디든)에 글자가 입력됩니다. 음성 인식이 내 PC 안에서만 돌아 녹음이 밖으로 나가지 않습니다.",
+   before:"회의·통화·교정 메모를 손으로 받아 적음",limit:"한국어 인식 품질은 직접 시험 필요(Whisper 계열 모델 선택). 마이크·접근성 권한 허용 필요",
+   use:"교정지를 보며 '18쪽 그림 번호 바꾸기'처럼 말로 메모하거나, 필자 통화 직후 요점을 바로 입력할 때 씁니다.",
+   src:["GitHub cjpais/Handy","https://github.com/cjpais/Handy"],
+   steps:[["설치","GitHub Releases 페이지나 handy.computer에서 내 PC용 설치 파일을 받습니다. Windows는 명령 한 줄로도 됩니다(PowerShell).","winget install cjpais.Handy","Mac은 'brew install --cask handy'."],
+    ["모델 고르기","앱을 처음 열면 음성 모델을 고릅니다. 한국어는 다국어 모델(Whisper Medium 이상)을 고르고, 마이크 권한을 허용합니다.","",""],
+    ["말로 입력","메모장이나 한글 문서에 커서를 두고, 단축키를 누른 채 말한 뒤 손을 뗍니다.","(단축키 누르고 말하기) 3단원 2교 수정 사항, 18쪽 그림 번호 바꾸기, 22쪽 오탈자 두 곳","커서 자리에 '3단원 2교 수정 사항: 18쪽 그림 번호 바꾸기, 22쪽 오탈자 두 곳'이 입력됩니다."],
+    ["AI 정리와 묶기","입력한 메모를 Claude에 붙여 '쪽 번호순 표로 정리해 줘'라고 하면 교정 지시표가 됩니다.","",""]],
+   shot:[["me","(PowerShell) winget install cjpais.Handy"],["ai","Handy 설치 완료 · 모델: Whisper Medium · 단축키: Ctrl+Space"],["me","(단축키 누르고) 3단원 2교 수정 사항, 18쪽 그림 번호 바꾸기, 22쪽 오탈자 두 곳"],["ai","3단원 2교 수정 사항: 18쪽 그림 번호 바꾸기, 22쪽 오탈자 두 곳"]]},
+  {by:"last30days",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"'/last30days 주제' 한 줄로 최근 30일 해외 반응 조사 (last30days)",team:"개인 개발자 · MIT 라이선스",score:0,date:"12.02",
+   sum:"GitHub 별 7.3만 개(12/2 기준). Claude Code에 설치하는 스킬로, '/last30days 주제'라고 치면 Reddit·X·YouTube·Hacker News·웹에서 최근 30일 이야기를 모아 요약하고 출처를 붙여 줍니다.",
+   before:"검색창·커뮤니티를 하나씩 돌며 반응 수집",limit:"해외 사이트 중심이라 국내 반응은 따로 조사. Python 3.12 이상 필요, X·TikTok 등은 별도 키 필요(Reddit·HN은 키 없이 됨)",
+   use:"새 교육 정책·AI 도구에 대한 해외 교사·학부모 반응을 기획 회의 전에 빠르게 훑어볼 때 씁니다.",
+   src:["GitHub mvanhorn/last30days-skill","https://github.com/mvanhorn/last30days-skill"],
+   steps:[["Claude Code에 설치","Claude Code 채팅창에 두 줄을 차례로 입력합니다.","/plugin marketplace add mvanhorn/last30days-skill\n/plugin install last30days","Codex 등 다른 도구는 'npx skills add mvanhorn/last30days-skill -g'."],
+    ["조사 시키기","주제는 영어로 쓰면 더 많이 찾습니다.","/last30days AI tutors in K-12 classrooms","최근 30일 글·영상의 주요 의견과 출처 링크 목록이 나옵니다."],
+    ["한국어로 정리","같은 대화에서 정리 형식을 정해 줍니다.","방금 결과를 한국어로 정리해 줘: 긍정 3가지, 우려 3가지, 우리 교재 기획에 줄 시사점 2가지. 출처 링크는 그대로.",""]],
+   shot:[["me","/plugin marketplace add mvanhorn/last30days-skill\n/plugin install last30days"],["ai","last30days 설치 완료"],["me","/last30days AI tutors in K-12 classrooms"],["ai","Reddit 14 · YouTube 6 · 웹 9건 분석\n긍정: 숙제 도움 / 우려: 정답 의존 …\n출처 29개"]]},
+  {by:"HyperFrames",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"말로 지시하면 개념 설명 짧은 영상을 MP4로 (HyperFrames)",team:"HeyGen · Apache-2.0",score:0,date:"12.02",
+   sum:"GitHub 별 9.3만 개(12/2 기준). AI 영상 회사 HeyGen이 공개한 도구로, Claude Code에 설치해 '이런 영상 만들어 줘'라고 하면 장면을 HTML로 만들고 MP4 영상으로 뽑아 줍니다. 편집 프로그램을 몰라도 됩니다.",
+   before:"영상은 외주나 전문 편집 프로그램으로만 제작",limit:"Node 22.19 이상과 FFmpeg 필요(설치는 AI에게 맡기면 됨). 들어가는 그림·음악 저작권은 따로 확인",
+   use:"교재 홍보용 짧은 영상, 개념 설명 영상 시안을 편집자가 직접 만들어 기획 단계에서 보여 줄 수 있습니다.",
+   src:["GitHub heygen-com/hyperframes","https://github.com/heygen-com/hyperframes"],
+   steps:[["Claude Code에 설치","Claude Code에 설치를 부탁합니다(필요한 Node·FFmpeg도 같이).","https://github.com/heygen-com/hyperframes 스킬을 설치해 줘. 'npx skills add heygen-com/hyperframes'로 Core Skills를 고르고, Node 22.19 이상과 FFmpeg가 없으면 같이 설치해 줘.","설치 완료 후 '/hyperframes'를 쓸 수 있게 됩니다."],
+    ["영상 지시하기","장면을 순서대로 말해 줍니다.","/hyperframes 로 30초 영상을 만들어 줘.\n장면 1: 직각삼각형 등장\n장면 2: 세 변 위에 정사각형이 하나씩 생김\n장면 3: 작은 두 정사각형 넓이를 합치면 큰 정사각형과 같음\n장면 4: 피타고라스 정리 식이 크게 나타남\n자막은 한국어, 배경은 흰색"],
+    ["미리 보고 뽑기","미리보기로 확인하고 MP4로 만듭니다.","미리보기 열어 줘. 괜찮으면 MP4로 렌더링해 줘.","결과: 30초 MP4. 장면 4에는 \\(a^2+b^2=c^2\\)가 크게 나타납니다."]],
+   shot:[["me","hyperframes 스킬 설치해 줘. Node·FFmpeg 없으면 같이."],["ai","설치 완료. /hyperframes 를 쓸 수 있습니다."],["me","/hyperframes 30초 영상: 직각삼각형 → 세 변 위 정사각형 → 넓이 비교 → 피타고라스 정리 식, 한국어 자막"],["ai","장면 4개를 만들었습니다. 미리보기: localhost:3002\n[MP4 렌더링 완료] pythagoras.mp4"]]},
+  {by:"AutoClip",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"긴 강의 영상을 자막 붙은 1분 클립으로 자동 분할 (AutoClip)",team:"오픈소스 · MIT 라이선스",score:0,date:"12.02",
+   sum:"GitHub 별 1만 개(12/2 기준). 긴 강의·인터뷰 영상을 넣으면 핵심 구간을 골라 잘라 자막·표지·소개 글까지 붙인 짧은 영상을 만듭니다. Windows·Mac용 설치 파일이 있고, 한국어 안내문(README-KO)도 있습니다.",
+   before:"강의 영상을 직접 보며 구간을 잘라 냄",limit:"화면 기본 언어가 중국어라 처음 설정에 시간이 듦. AI 키(또는 내 PC용 Ollama) 필요. 영상 저작권 확인",
+   use:"교재 연계 강의 영상을 개념별 짧은 클립으로 나눠, 단원별 QR 영상이나 홍보용 숏폼 시안을 만듭니다.",
+   src:["GitHub zhouxiaoka/autoclip","https://github.com/zhouxiaoka/autoclip"],
+   steps:[["설치 파일 받기","GitHub Releases(최신판)에서 Windows는 '-setup.exe', Apple 칩 Mac은 '.dmg'를 받아 설치합니다. Python·FFmpeg가 함께 들어 있어 따로 깔 것이 없습니다.","",""],
+    ["AI 연결","설정에서 AI 서비스 키(OpenAI 호환, Base URL 입력 가능)를 넣거나, 내 PC의 Ollama를 연결합니다. 받아쓰기는 내 PC용 Whisper(약 220MB)를 고를 수 있습니다.","",""],
+    ["영상 넣고 만들기","영상 파일(또는 링크)을 넣고 결과 형식(세로 숏폼 등)을 고른 뒤 실행합니다. 클립 미리보기에서 마음에 드는 것만 내보냅니다.","","예: 50분 강의 → 1분 안팎 클립 9개, 클립마다 제목·자막·표지"]],
+   shot:[["me","(AutoClip) 50분 일차함수 강의.mp4 넣기 · 형식: 세로 1분"],["ai","받아쓰기 완료 → 핵심 구간 9개 찾음"],["me","3번·5번 클립만 자막 크게 해서 내보내기"],["ai","클립 2개 내보냄: '기울기의 뜻'(58초), 'y절편 찾기'(1분 4초)"]]},
+  {by:"RAGFlow",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스"],t:"우리 기준 문서에 물어보면 근거 쪽까지 찾아 답하는 챗봇 (RAGFlow)",team:"InfiniFlow · Apache-2.0",score:0,date:"12.02",
+   sum:"GitHub 별 9.4만 개(12/2 기준). 문서를 넣어 두면 AI가 그 문서에서 근거를 찾아 답하게 하는 '문서 검색 챗봇(RAG)' 엔진입니다. 웹 화면에서 문서를 올리고 챗봇을 만들 수 있고, 한국어 안내문도 있습니다.",
+   before:"표기 원칙·편집 기준 문서를 직접 찾아 펼쳐 봄",limit:"Docker로 서버를 띄워야 하고 PC 사양(메모리 16GB 이상 권장)이 높음. 회사 문서는 사내 서버·보안 승인 후",
+   use:"표기 원칙·편집 기준표·검수 체크리스트를 넣어 '기준표에 물어보는 챗봇'을 만드는 구조를 이해하고 시험해 봅니다.",
+   src:["GitHub infiniflow/ragflow","https://github.com/infiniflow/ragflow"],
+   steps:[["Claude Code에게 설치 맡기기","Docker Desktop을 먼저 설치한 뒤, Claude Code에 부탁합니다.","https://github.com/infiniflow/ragflow 를 Docker로 설치해 줘.\nREADME 순서대로: git clone → cd ragflow/docker → git checkout v1.0.0 → docker compose -f docker-compose.yml up -d\n끝나면 접속 주소를 알려 줘.","'http://localhost 에서 실행 중' 안내가 나옵니다."],
+    ["가입·AI 연결","브라우저에서 localhost에 접속해 계정을 만들고, '모델 공급자'에서 대화용 AI와 임베딩(문서 검색용) 모델 키를 넣습니다.","",""],
+    ["지식 베이스 만들기","'지식 베이스' → 새로 만들기 → 공개 문서부터 올립니다(예: 국립국어원 한글 맞춤법·외래어 표기법 PDF).","",""],
+    ["챗봇 만들어 질문","'채팅'에서 그 지식 베이스를 고르고 질문합니다.","숫자와 단위 사이는 띄어 써야 해, 붙여 써야 해? 근거 조항도 알려 줘.","답과 함께 근거가 된 문서 조항·쪽이 표시됩니다."]],
+   shot:[["me","(Claude Code) infiniflow/ragflow 를 Docker로 설치해 줘."],["ai","docker compose up 완료 → http://localhost"],["me","(RAGFlow 채팅) 숫자와 단위 사이는 띄어 써? 근거 조항도."],["ai","한글 맞춤법 제43항에 따라 … (근거: 맞춤법.pdf 21쪽)"]]},
+  {by:"claude-mem",kind:"외부 사례",subj:"공통",tools:["GitHub 오픈소스","Claude Code"],t:"Claude Code가 어제 하던 검수를 기억하게 (claude-mem)",team:"개인 개발자 · Apache-2.0",score:0,date:"12.02",
+   sum:"GitHub 별 12만 개(12/2 기준). Claude Code에 설치하는 플러그인으로, 작업 내용을 자동으로 기록해 두었다가 다음 세션에서 꺼내 씁니다. 한 번 설치하면 따로 할 일이 없고, 기록을 한국어로 남기는 모드도 있습니다.",
+   before:"새 대화마다 '어디까지 했고, 어떤 기준을 정했는지' 처음부터 다시 설명",limit:"Node 20.19 이상 필요. 기록이 쌓이면 틀린 내용도 남을 수 있어 가끔 정리. 사용 통계 전송이 기본으로 켜져 있음(끌 수 있음)",
+   use:"같은 교재를 여러 날에 걸쳐 검수할 때, 어제 정한 기준과 진행 쪽수를 이어받아 바로 다음 쪽부터 시킬 수 있습니다.",
+   src:["GitHub thedotmack/claude-mem","https://github.com/thedotmack/claude-mem"],
+   steps:[["설치","터미널(PowerShell)에서 한 줄 실행 후 Claude Code를 다시 켭니다. Claude Code 안에서 하려면 '/plugin marketplace add thedotmack/claude-mem' → '/plugin install claude-mem'.","npx claude-mem install","설치 중 기록용 AI를 고르라고 하면 '내 Anthropic 요금제'를 고릅니다."],
+    ["한국어 기록·통계 끄기","Claude Code에 설정을 부탁합니다.","claude-mem 설정 파일(~/.claude-mem/settings.json)에 CLAUDE_MEM_MODE를 'code--ko'로 넣어 줘. 그리고 'npx claude-mem telemetry disable'로 사용 통계 전송을 꺼 줘.",""],
+    ["평소처럼 일하고 다음 날 이어 하기","첫날은 평소처럼 검수를 시킵니다. 다음 날 같은 폴더에서 Claude Code를 열고 이어 하라고만 하면 됩니다.","어제 하던 3단원 해설 검수 이어서 해 줘.","'어제 12쪽까지 완료, 등호 정렬 기준 추가함. 13쪽부터 봅니다'처럼 이어집니다."],
+    ["남기기 싫은 내용","기록하면 안 되는 내용은 <private> … </private>로 감싸면 저장되지 않습니다.","",""]],
+   shot:[["me","(PowerShell) npx claude-mem install"],["ai","claude-mem 설치 완료. Claude Code를 다시 시작하세요."],["me","(다음 날) 어제 하던 3단원 해설 검수 이어서 해 줘."],["ai","기록: 3단원 12쪽까지 완료, '등호 정렬' 기준 추가.\n13쪽부터 이어서 봅니다."]]}
 ];
 let QNA=[
   {by:"park",t:"회사 원고를 AI에 넣어도 되나요?",date:"11.02",views:42,q:"미공개 원고를 Claude에 넣어서 교정 보조를 받고 싶은데, 회사 기준이 있나요?",
@@ -574,7 +682,7 @@ let QNA=[
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const av=k=>{const p=PEOPLE[k]||[k,"",'#555'];return `<span class="av" style="background:${p[2]}">${esc(p[0].slice(-1))}</span>`};
+const av=k=>{const p=PEOPLE[k]||[k,"",'#555'];const ch=/^[A-Za-z]/.test(p[0])?p[0][0].toUpperCase():p[0].slice(PEOPLE[k]?-1:0,PEOPLE[k]?undefined:1);return `<span class="av" style="background:${p[2]}">${esc(ch)}</span>`};
 const nm=k=>(PEOPLE[k]||[k])[0];
 const tm=k=>(PEOPLE[k]||[,""])[1];
 const F={case:{kind:new Set(),subj:new Set(),tool:new Set()},qna:"all",lec:0,sort:"new"};
@@ -662,10 +770,15 @@ function openCase(i){const c=CASES[i];
   $("#sheet").innerHTML=`<button class="x" data-close aria-label="닫기">×</button><div class="thumb">${c.img?`<img src="${c.img}" alt="">`:shot(c)}</div>
   <div class="sheet-in"><div class="who">${av(c.by)}<span>${[nm(c.by),tm(c.by),c.date].filter(Boolean).map(esc).join(" · ")}</span></div>
   <h2>${esc(c.t)}</h2>
-  <dl class="detail"><dt>구분</dt><dd>${esc(c.kind)}</dd><dt>사용 프로그램</dt><dd>${c.tools.map(esc).join(", ")}</dd><dt>${c.src?"회사":"적용한 팀"}</dt><dd>${esc(c.team)}</dd>
-  ${c.score?`<dt>팀내 만족도</dt><dd class="star">${c.score.toFixed(1)} / 10</dd>`:""}${c.src?`<dt>출처</dt><dd><a href="${c.src[1]}" target="_blank" rel="noopener">${esc(c.src[0])}</a></dd>`:""}<dt>기존 방법</dt><dd>${esc(c.before)}</dd><dt>AI 활용 방법</dt><dd>${esc(c.sum)}</dd><dt>오류·한계</dt><dd>${esc(c.limit)}</dd></dl>
+  <dl class="detail"><dt>구분</dt><dd>${esc(c.kind)}</dd><dt>사용 프로그램</dt><dd>${c.tools.map(esc).join(", ")}</dd><dt>${c.src?"만든 곳·출처 기관":"적용한 팀"}</dt><dd>${esc(c.team)}</dd>
+  ${c.score?`<dt>팀내 만족도</dt><dd class="star">${c.score.toFixed(1)} / 10</dd>`:""}${c.src?`<dt>출처</dt><dd><a href="${c.src[1]}" target="_blank" rel="noopener">${esc(c.src[0])}</a></dd>`:""}<dt>기존 방법</dt><dd>${esc(c.before)}</dd><dt>${c.src?"무엇을 했나":"AI 활용 방법"}</dt><dd>${esc(c.sum)}</dd>${c.use?`<dt>우리 업무에</dt><dd>${esc(c.use)}</dd>`:""}<dt>오류·한계</dt><dd>${esc(c.limit)}</dd></dl>
+  ${c.steps?stepsHtml(c):""}
   ${c.img?"":`<p style="color:var(--faint);font-size:12.5px;margin:20px 0 0">${c.src?"위 화면은 이해를 돕기 위한 예시입니다. 자세한 내용은 출처를 보세요.":"위 화면은 캡처 예시입니다. 실제로는 올린 캡처가 보입니다."}</p>`}</div>`;
-  $("#modal").hidden=false}
+  $("#modal").hidden=false;
+  if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([$("#sheet")]).catch(()=>{})}
+function stepsHtml(c){const gh=c.tools.includes("GitHub 오픈소스");
+  return `<h3 class="steps-h">${gh?"설치하고 써 보기":"우리도 해 보기"}</h3><ol class="steps">${c.steps.map(([t,d,p,r])=>`<li><b>${esc(t)}</b>${d?`<p>${esc(d)}</p>`:""}${p?`<div class="say"><div class="say-h"><span>${gh&&/^(\/|npx |winget )/.test(p)?"입력할 명령":"이렇게 말하기"}</span><button type="button" class="copy" data-copy="${esc(p)}">복사</button></div><div class="say-t">${esc(p)}</div></div>`:""}${r?`<p class="res"><span>결과</span>${esc(r)}</p>`:""}</li>`).join("")}</ol>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const t=b.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("복사했어요. AI 입력창에 붙여 넣으세요"),()=>toast("복사가 안 됐어요. 글을 직접 드래그해 복사하세요"))});
 
 /* Q&A */
 function qna(){
