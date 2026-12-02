@@ -1369,6 +1369,32 @@ window.MathJax={tex:{inlineMath:[["\\(","\\)"]]},svg:{fontCache:"global"},startu
 (function(){const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js";sc.async=true;sc.onload=()=>MathJax.startup.promise.then(typesetMain);document.head.appendChild(sc)})();
 function typesetMain(){const m=document.querySelector("#main .mathbox");if(m&&window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([document.querySelector("#main")]).catch(()=>{})}
 {const _d=draw;draw=function(){_d.apply(this,arguments);typesetMain()}}
+
+/* 주소 기록: 상세 화면은 #lectures/w2, #qna/3 처럼 주소에 남겨 브라우저 뒤로가기·상단 메뉴가 목록으로 돌아오게 */
+(function(){
+  const LIST=["lectures","cases","qna","news","ai"],scrollAt={};let pushed=null;
+  const parse=h=>{const [v,...r]=h.replace(/^#/,"").split("/");const d=r.join("/");return {v:LIST.includes(v)?v:"home",d:d?(v==="qna"?+d:decodeURIComponent(d)):null}};
+  route=function(){if(skipRoute){skipRoute=false;return}
+    const {v,d}=parse(location.hash);
+    if(d!==null&&v===view&&d===detail)return;
+    if(d===null){G.kw="";G.all=false;G.npage=1;G.upage=1}
+    view=v;detail=d;draw();
+    window.scrollTo(0,d===null&&scrollAt[v]!=null?scrollAt[v]:0)};
+  jump=function(v,d){
+    if(detail===null)scrollAt[view]=window.scrollY;
+    const h="#"+v+(d!=null?"/"+(v==="qna"?d:encodeURIComponent(d)):"");
+    if(location.hash!==h){pushed=h;location.hash=h.slice(1)}else{view=v;detail=d;draw();window.scrollTo(0,0)}};
+  document.addEventListener("click",e=>{const b=e.target.closest("[data-back]");if(!b)return;
+    e.stopImmediatePropagation();
+    if(pushed&&location.hash===pushed){pushed=null;history.back()}else location.hash=view},true);
+  /* 팝업(사례·글쓰기·소식): 열 때 기록을 하나 남겨, 뒤로가기는 팝업만 닫게 */
+  const m=$("#modal");
+  new MutationObserver(()=>{if(!m.hidden&&!(history.state&&history.state.popup))history.pushState({popup:1},"")}).observe(m,{attributes:true,attributeFilter:["hidden"]});
+  const _close=close;
+  close=function(){const was=!m.hidden,h0=location.hash;_close();if(was)setTimeout(()=>{if(location.hash===h0&&history.state&&history.state.popup)history.back()},0)};
+  addEventListener("popstate",()=>{if(!m.hidden&&!(history.state&&history.state.popup))m.hidden=true});
+  if(/\//.test(location.hash))route();
+})();
 </script>
 
 </body></html>
