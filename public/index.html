@@ -225,6 +225,9 @@ ul.clean{margin:0;padding-left:18px;display:grid;gap:6px}
 .ans{border-top:1px solid var(--line);padding:16px 0}
 .ans .who{margin-bottom:6px}
 .ans p{margin:0;white-space:pre-wrap}
+.pw-act{display:flex;gap:6px;justify-content:flex-end;margin:6px 0}
+.pw-act button{border:1px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;font-size:12px;padding:3px 10px;cursor:pointer}
+.pw-act button:hover{color:var(--ink);border-color:var(--sub)}
 .ans.best{background:var(--soft);border-radius:12px;padding:16px;border-top:0;margin-top:14px}
 .ans.best .lbl{font-size:12px;font-weight:700;color:var(--ink);margin-bottom:4px}
 .reply{display:flex;gap:10px;margin-top:16px}
@@ -1199,7 +1202,7 @@ async function loadPosts(){
     const r=await fetch("/api/posts");if(!r.ok)return;
     const {questions,answers,cases}=await r.json();STORE=true;
     [...questions].reverse().forEach(q=>QNA.unshift({sid:q.id,by:q.author||"익명",t:q.title,date:kst(q.created_at),views:0,q:q.body,ans:[]}));
-    answers.forEach(a=>{const x=QNA.find(q=>qKey(q)===a.question_key);if(x)x.ans.push({by:a.author||"익명",best:false,a:a.body})});
+    answers.forEach(a=>{const x=QNA.find(q=>qKey(q)===a.question_key);if(x)x.ans.push({sid:a.id,by:a.author||"익명",best:false,a:a.body})});
     [...cases].reverse().forEach(c=>CASES.unshift({sid:c.id,by:c.author||"익명",kind:c.kind,subj:c.subj,tools:c.tools&&c.tools.length?c.tools:["(미입력)"],t:c.title,team:c.team||"-",score:+c.score||0,date:kst(c.created_at),sum:c.body,before:"-",limit:"-",img:c.img,likes:0,shot:[["me","(캡처 없음)"]]}));
     draw();
   }catch(e){}
@@ -1215,7 +1218,7 @@ openWrite=(orig=>function(kind){orig(kind);
   const f=$("#wform");if(!f)return;
   const note=[...f.querySelectorAll("p")].find(p=>p.textContent.includes("새로고침"));
   if(note)note.textContent=STORE?"올린 글은 이 사이트를 보는 모두에게 보여요. 미공개 원고·개인정보는 올리지 마세요.":"지금은 저장 기능이 꺼져 있어 새로고침하면 사라집니다.";
-  $("#w-t").closest("label").insertAdjacentHTML("beforebegin",`<label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label>`);
+  $("#w-t").closest("label").insertAdjacentHTML("beforebegin",STORE?`<div class="two"><label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label><label>비밀번호<input id="w-pw" type="password" required minlength="4" maxlength="72" autocomplete="new-password" placeholder="수정·삭제할 때 필요 (4자 이상)"></label></div>`:`<label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label>`);
   $("#w-t").focus();
 })(openWrite);
 const _postView=postView;
@@ -1223,23 +1226,23 @@ postView=function(x){let h=_postView(x);
   const rel=(x.lec||[]).map(n=>LESSONS.find(l=>l.n===n)).filter(Boolean);
   if(rel.length)h=h.replace('<div style="margin-top:20px;font-weight:700">',`<p style="margin:16px 0 0;font-size:13.5px;color:var(--sub);line-height:1.9">관련 강의: ${rel.map(l=>`<a href="#lectures" data-lec="${l.id}">${l.n}주 ${esc(l.title)}</a>`).join(" · ")}</p><div style="margin-top:20px;font-weight:700">`);
   h=h.replace(/ ·  · /g," · ").replace(/ · <\/span>/g,"</span>");
-  if(STORE)h=h.replace('<form class="reply"','<form class="reply" style="flex-wrap:wrap"').replace('<textarea id="reply-in"','<div style="flex:0 0 100%"><input id="reply-name" maxlength="20" placeholder="이름 (선택, 비우면 익명)" aria-label="이름" style="width:220px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"></div><textarea id="reply-in"');
+  if(STORE)h=h.replace('<form class="reply"','<form class="reply" style="flex-wrap:wrap"').replace('<textarea id="reply-in"','<div style="flex:0 0 100%;display:flex;gap:8px;flex-wrap:wrap"><input id="reply-name" maxlength="20" placeholder="이름 (선택, 비우면 익명)" aria-label="이름" style="width:220px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"><input id="reply-pw" type="password" required minlength="4" maxlength="72" autocomplete="new-password" placeholder="비밀번호 (수정·삭제용, 4자 이상)" aria-label="비밀번호" style="width:260px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"></div><textarea id="reply-in"');
   return h};
 document.addEventListener("submit",async e=>{
   if(!STORE)return; // 저장 기능이 없으면 예전처럼 화면에만 추가
   const f=e.target;
   if(f.id==="wform"){e.preventDefault();e.stopPropagation();
     const btn=f.querySelector("button[type=submit]");if(btn.disabled)return;btn.disabled=true;
-    const k=f.dataset.kind,author=($("#w-name")?.value||"").trim();
+    const k=f.dataset.kind,author=($("#w-name")?.value||"").trim(),pw=$("#w-pw")?.value||"";
     try{
       if(k==="case"){const file=$("#w-img").files[0];let img=null;
         if(file){try{img=await shrink(file)}catch(_){toast("그림이 너무 커서 빼고 올릴게요")}}
-        const data={type:"case",author,title:$("#w-t").value,kind:$("#w-kind").value,subj:$("#w-subj").value,tools:($("#w-tools").value||"").split(",").map(s=>s.trim()).filter(Boolean),team:$("#w-team").value,score:+$("#w-score").value||0,body:$("#w-sum").value,img};
+        const data={type:"case",author,title:$("#w-t").value,kind:$("#w-kind").value,subj:$("#w-subj").value,tools:($("#w-tools").value||"").split(",").map(s=>s.trim()).filter(Boolean),team:$("#w-team").value,score:+$("#w-score").value||0,body:$("#w-sum").value,img,pw};
         const row=await savePost(data);
         CASES.unshift({sid:row.id,by:author||"익명",kind:data.kind,subj:data.subj,tools:data.tools.length?data.tools:["(미입력)"],t:data.title,team:data.team||"-",score:data.score,date:kst(row.created_at),sum:data.body,before:"-",limit:"-",img,likes:0,shot:[["me","(캡처 없음)"]]});
         close();go("cases");toast("사례를 올렸습니다");
       }else{
-        const data={type:"question",author,title:$("#w-t").value,body:$("#w-q").value};
+        const data={type:"question",author,title:$("#w-t").value,body:$("#w-q").value,pw};
         const row=await savePost(data);
         QNA.unshift({sid:row.id,by:author||"익명",t:data.title,date:kst(row.created_at),views:0,q:data.body,ans:[]});
         close();detail=null;go("qna");toast("질문을 올렸습니다");
@@ -1249,11 +1252,65 @@ document.addEventListener("submit",async e=>{
   if(f.dataset.reply!==undefined){e.preventDefault();e.stopPropagation();
     const v=$("#reply-in").value.trim();if(!v)return;const x=QNA[+f.dataset.reply];const author=($("#reply-name")?.value||"").trim();
     const btn=f.querySelector("button[type=submit]");if(btn.disabled)return;btn.disabled=true;
-    try{await savePost({type:"answer",question_key:qKey(x),body:v,author});x.ans.push({by:author||"익명",best:false,a:v});draw();toast("답변을 등록했습니다")}
+    try{const row=await savePost({type:"answer",question_key:qKey(x),body:v,author,pw:$("#reply-pw")?.value||""});x.ans.push({sid:row&&row.id,by:author||"익명",best:false,a:v});draw();toast("답변을 등록했습니다")}
     catch(err){saveErr(err)}finally{btn.disabled=false}
   }
 },true);
 loadPosts();
+
+/* 글 비밀번호로 수정·삭제 (질문·답변·사례). 비밀번호 확인은 서버가 한다. */
+const ebtn=(type,i,j)=>`<span class="pw-act"><button type="button" data-pedit="${type}:${i}${j!=null?":"+j:""}">수정</button><button type="button" data-pdel="${type}:${i}${j!=null?":"+j:""}">삭제</button></span>`;
+{const _pv=postView;postView=function(x){let h=_pv(x);if(!STORE)return h;const i=QNA.indexOf(x);
+  if(x.sid)h=h.replace('<div class="meta">',`${ebtn("question",i)}<div class="meta">`);
+  // 답변: 화면 순서(채택 → 나머지)대로 본문 뒤에 버튼
+  let cur=0;[...x.ans.filter(a=>a.best),...x.ans.filter(a=>!a.best)].forEach(a=>{const s=`<p>${esc(a.a)}</p>`;const k=h.indexOf(s,cur);if(k<0)return;cur=k+s.length;
+    if(a.sid){const b=ebtn("answer",i,x.ans.indexOf(a));h=h.slice(0,cur)+b+h.slice(cur);cur+=b.length}});
+  return h}}
+{const _oc=openCase;openCase=function(i){_oc(i);const c=CASES[i];if(STORE&&c&&c.sid){const h=$("#sheet .sheet-in h2");if(h)h.insertAdjacentHTML("beforebegin",ebtn("case",i))}}}
+function pwTarget(v){const [type,i,j]=v.split(":");const x=type==="case"?CASES[+i]:QNA[+i];const it=type==="answer"?x.ans[+j]:x;return {type,x,it}}
+function pwSheet(title,inner,v,mode){
+  $("#sheet").className="sheet sm";
+  $("#sheet").innerHTML=`<button class="x" data-close aria-label="닫기">×</button><form class="sheet-in form" id="pwform" data-v="${v}" data-mode="${mode}"><h2>${title}</h2>${inner}
+    <label>비밀번호<input id="p-pw" type="password" required minlength="4" maxlength="72" autocomplete="current-password" placeholder="글 올릴 때 넣은 비밀번호"></label>
+    <p style="margin:0;color:var(--faint);font-size:12.5px">비밀번호 없이 올린 예전 글은 수정·삭제할 수 없어요.</p>
+    <div class="act"><button type="button" class="pill ghost" data-close>취소</button><button class="pill" type="submit">${mode==="del"?"삭제하기":"저장하기"}</button></div></form>`;
+  $("#modal").hidden=false;(mode==="del"?$("#p-pw"):$("#sheet input,#sheet textarea")).focus()}
+document.addEventListener("click",e=>{
+  const ed=e.target.closest("[data-pedit]"),dl=e.target.closest("[data-pdel]");if(!ed&&!dl)return;e.preventDefault();e.stopPropagation();
+  const v=(ed||dl).dataset[ed?"pedit":"pdel"],{type,it}=pwTarget(v);
+  if(dl)return pwSheet(type==="question"?"질문 삭제":type==="answer"?"답변 삭제":"사례 삭제",`<p style="margin:0">${type==="question"?"질문을 지우면 달린 답변도 함께 지워져요. ":""}지운 글은 되돌릴 수 없어요.</p>`,v,"del");
+  const opt=(a,v)=>a.map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("");
+  const inner=type==="question"?`<label>제목<input id="p-t" required maxlength="120" value="${esc(it.t)}"></label><label>내용<textarea id="p-b" maxlength="3000">${esc(it.q||"")}</textarea></label>`
+    :type==="answer"?`<label>답변<textarea id="p-b" required maxlength="3000">${esc(it.a)}</textarea></label>`
+    :`<label>제목<input id="p-t" required maxlength="120" value="${esc(it.t)}"></label>
+      <div class="two"><label>구분<select id="p-kind">${opt(["개인","팀 교육"],it.kind)}</select></label><label>교과<select id="p-subj">${opt(["국어","수학","영어","과학","사회","기타"],it.subj)}</select></label></div>
+      <div class="two"><label>사용 프로그램<input id="p-tools" value="${esc(it.tools.filter(t=>t!=="(미입력)").join(", "))}"></label><label>적용한 팀<input id="p-team" maxlength="40" value="${esc(it.team==="-"?"":it.team)}"></label></div>
+      <label>팀내 만족도 (10점)<input id="p-score" type="number" min="0" max="10" step="0.1" value="${it.score||0}"></label>
+      <label>자세한 내용<textarea id="p-b" maxlength="5000">${esc(it.sum||"")}</textarea></label>`;
+  pwSheet(type==="question"?"질문 수정":type==="answer"?"답변 수정":"사례 수정",inner,v,"edit");
+},true);
+document.addEventListener("submit",async e=>{
+  const f=e.target;if(f.id!=="pwform")return;e.preventDefault();e.stopPropagation();
+  const btn=f.querySelector("button[type=submit]");if(btn.disabled)return;btn.disabled=true;
+  const v=f.dataset.v,del=f.dataset.mode==="del",{type,x,it}=pwTarget(v);
+  const data={action:del?"delete":"edit",type,id:it.sid,pw:$("#p-pw").value};
+  if(!del){if(type==="question")Object.assign(data,{title:$("#p-t").value,body:$("#p-b").value});
+    else if(type==="answer")data.body=$("#p-b").value;
+    else Object.assign(data,{title:$("#p-t").value,kind:$("#p-kind").value,subj:$("#p-subj").value,tools:$("#p-tools").value.split(",").map(s=>s.trim()).filter(Boolean),team:$("#p-team").value,score:+$("#p-score").value||0,body:$("#p-b").value})}
+  try{
+    const r=await fetch("/api/posts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+    let j={};try{j=await r.json()}catch(_){}
+    if(!r.ok||!j.ok){const m={bad_pw:"비밀번호가 맞지 않아요",no_pw:"비밀번호 없이 올린 글이라 수정·삭제할 수 없어요",not_ready:"수정·삭제 기능을 준비 중이에요",too_many:"너무 자주 시도했어요. 잠시 뒤 다시 해 주세요",bad_input:"내용을 확인해 주세요 (제목은 꼭, 글자 수 제한 있음)",not_found:"이미 지워진 글이에요"};toast(m[j.error]||"처리하지 못했어요. 잠시 뒤 다시 해 주세요");return}
+    if(del){if(type==="answer")x.ans.splice(x.ans.indexOf(it),1);
+      else if(type==="question"){QNA.splice(QNA.indexOf(x),1);detail=null}
+      else CASES.splice(CASES.indexOf(x),1);
+      close();draw();toast("삭제했습니다")}
+    else{if(type==="question")Object.assign(it,{t:data.title.trim(),q:data.body.trim()});
+      else if(type==="answer")it.a=data.body.trim();
+      else Object.assign(it,{t:data.title.trim(),kind:data.kind,subj:data.subj,tools:data.tools.length?data.tools:["(미입력)"],team:data.team.trim()||"-",score:Math.min(10,Math.max(0,data.score)),sum:data.body.trim()});
+      if(type==="case"){openCase(CASES.indexOf(it))}else{close()}draw();toast("수정했습니다")}
+  }catch(err){toast("처리하지 못했어요. 잠시 뒤 다시 해 주세요")}finally{btn.disabled=false}
+},true);
 
 /* ===== C안: 포털형 화면 ===== */
 G.htab="news";G.ltab="lec";
