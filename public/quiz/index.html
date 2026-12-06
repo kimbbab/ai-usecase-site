@@ -85,6 +85,7 @@ select{font:inherit;font-weight:800;padding:8px;border-radius:10px;border:2px so
 </div>
 <div id="lobby" class="card">
   <div class="top"><h3>대기실</h3>
+    <label style="font-weight:800;font-size:14px">퀴즈 <select id="setSel"></select></label>
     <label style="font-weight:800;font-size:14px">컴퓨터 친구
       <select id="botSel"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
     </label>
@@ -140,12 +141,26 @@ window.QUIZ_RT = {url:'https://smxkdgdlkdsfgqyikjvx.supabase.co', key:'sb_publis
   channel:'quiz-' + ((new URLSearchParams(location.search).get('room') || 'main').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24) || 'main')};
 </script>
 <script src="three-r186.min.js"></script>
-<script src="questions.js"></script>
+<script>
+// 퀴즈 세트 보관함: questions/ 폴더의 각 파일이 QUIZ_SET({...})을 부른다
+window.QUIZ_SETS = {}; window.QUIZ_ORDER = [];
+window.QUIZ_SET = set => { if (!set || !set.id || !Array.isArray(set.questions)) return; if (!QUIZ_SETS[set.id]) QUIZ_ORDER.push(set.id); QUIZ_SETS[set.id] = set; window.dispatchEvent(new Event('quizsets')); };
+</script>
+<script src="sets.js"></script>
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
-const Q = window.QUIZ;
+const SETS = window.QUIZ_SETS;
+function loadSets(){
+  for (const f of (window.QUIZ_FILES || [])) { const sc = document.createElement('script'); sc.src = f; sc.async = false; document.body.appendChild(sc); }
+}
+function setQs(id){
+  if (id === 'all') { const files = window.QUIZ_FILES || []; if (QUIZ_ORDER.length < files.length) return null; return QUIZ_ORDER.flatMap(k => SETS[k].questions); }
+  return SETS[id] ? SETS[id].questions : null;
+}
+function setTitle(id){ return id === 'all' ? '전체 섞기' : (SETS[id]?.title || ''); }
+function qOf(g, n){ const qs = setQs(g.set); return qs ? qs[g.qs[n]] : null; }
 const COLORS = ['#ff6b8b','#4dabf7','#fcc419','#51cf66','#9775fa','#ff922b','#20c997','#f783ac'];
 const SLOT_COL = ['#ff8fab','#74c0fc','#ffe066','#8ce99a'];
 const SLOT_TXT = ['1','2','3','4'];
@@ -438,7 +453,7 @@ function removeAv(id){
 /* ---------------- 상태 ---------------- */
 let entered = false, myName = '', myColor = Math.floor(Math.random()*8);
 const me = {x:0, y:0, z:0, vx:0, vz:0, kx:0, kz:0, vy:0, f:0, cd:0, shSeq:0, shoveT:0};
-const myP = {n:'', c:0, x:0, y:0, z:0, f:0, a:0, sh:null, sc:0, ok:null, jt:0, sr:0, bq:2};
+const myP = {n:'', c:0, x:0, y:0, z:0, f:0, a:0, sh:null, sc:0, ok:null, jt:0, sr:0, bq:2, qset:''};
 let G = null, phaseStart = now(), hostId = null, isHost = false, handledSr = 0;
 let myGameId = '', curQ = null, perm = [0,1,2,3], playedRound = '', locked = true, history = [];
 let bots = [], bshSeq = 0, hostBsh = null;
@@ -478,34 +493,37 @@ function becomeHost(){
   bots = lastRemoteB.map((b, i) => newBot(i, b[4], b[5] || 0, b[0], b[1]));
   setPhase({...G, s:(G.s || 0) + 100});
 }
-function startGame(bq){
+function startGame(bq, setId){
+  const Q = setQs(setId) || setQs(QUIZ_ORDER[QUIZ_ORDER.length - 1]); if (!Q) return; if (!setQs(setId)) setId = QUIZ_ORDER[QUIZ_ORDER.length - 1];
   const r = Math.random;
   const ox = shuffle(Q.map((q, i) => i).filter(i => Q[i].t === 'ox'), r).slice(0, 4);
   const fo = shuffle(Q.map((q, i) => i).filter(i => Q[i].t === '4'), r).slice(0, 6);
-  const qs = shuffle([...ox, ...fo], r);
+  let qs = [...ox, ...fo];
+  if (qs.length < ROUNDS) qs = qs.concat(shuffle(Q.map((q, i) => i).filter(i => !qs.includes(i)), r).slice(0, ROUNDS - qs.length));
+  qs = shuffle(qs, r);
   const n = Math.max(0, Math.min(5, bq | 0));
   const used = new Set(participants().map(p => p.p.c));
   bots = [];
   for (let i = 0; i < n; i++) { let c = (myColor + 2 + i*3) % 8; for (let k = 0; k < 8 && used.has(c); k++) c = (c + 1) % 8; used.add(c); bots.push(newBot(i, c, 0)); }
-  setPhase({id:Math.random().toString(36).slice(2, 8), ph:'go', s:(G?.s || 0) + 1, n:0, tot:qs.length, qs, d:GO_MS});
+  setPhase({id:Math.random().toString(36).slice(2, 8), ph:'go', s:(G?.s || 0) + 1, n:0, tot:qs.length, qs, set:setId, d:GO_MS});
 }
 function hostTick(){
   if (!isHost) return;
   const el = now() - phaseStart;
-  let req = 0, bq = 2;
-  for (const it of participants()) if ((it.p.sr || 0) > req) { req = it.p.sr; bq = it.p.bq; }
-  if (req > handledSr) { handledSr = req; if (G.ph === 'lobby' || G.ph === 'end') { startGame(bq); return; } }
-  if (G.ph === 'go' && el >= GO_MS) { setPhase({...G, ph:'q', s:G.s + 1, n:0, d:durOf(Q[G.qs[0]])}); }
+  let req = 0, bq = 2, qset = '';
+  for (const it of participants()) if ((it.p.sr || 0) > req) { req = it.p.sr; bq = it.p.bq; qset = String(it.p.qset || ''); }
+  if (req > handledSr) { handledSr = req; if (G.ph === 'lobby' || G.ph === 'end') { startGame(bq, qset); return; } }
+  if (G.ph === 'go' && el >= GO_MS) { setPhase({...G, ph:'q', s:G.s + 1, n:0, d:durOf(qOf(G, 0))}); }
   else if (G.ph === 'q' && el >= G.d) setPhase({...G, ph:'rv', s:G.s + 1});
   else if (G.ph === 'rv' && el >= REVEAL_MS) {
-    if (G.n + 1 < G.tot) setPhase({...G, ph:'q', s:G.s + 1, n:G.n + 1, d:durOf(Q[G.qs[G.n + 1]])});
+    if (G.n + 1 < G.tot) setPhase({...G, ph:'q', s:G.s + 1, n:G.n + 1, d:durOf(qOf(G, G.n + 1))});
     else setPhase({...G, ph:'end', s:G.s + 1});
   }
 }
 function receiveG(g){
   if (!g || typeof g !== 'object' || typeof g.ph !== 'string') return;
   if (G && g.s === G.s && g.id === G.id && g.ph === G.ph) return;
-  if (g.qs && (!Array.isArray(g.qs) || g.qs.some(i => !Q[i]))) return;
+  if (g.qs) { const Q = setQs(g.set); if (!Q || !Array.isArray(g.qs) || g.qs.some(i => !Q[i])) return; }
   setPhase(g);
 }
 
@@ -520,7 +538,7 @@ function onPhase(){
     if (g.ph === 'go') { respawnAll(); banner('준비!', 1400); setTimeout(() => banner('출발!', 900), 1700); }
   }
   if (g.ph === 'q' || g.ph === 'rv') {
-    const q = Q[g.qs[g.n]]; if (!q) return;
+    const q = qOf(g, g.n); if (!q) return;
     const key = g.id + ':' + g.n;
     if (curQ !== q || floorKey !== key) { curQ = q; perm = permFor(g); setFloor(q.t, q, perm); floorKey = key; }
     if (g.ph === 'q') { playedRound = key; locked = false; respawnAll(); tickSec = -1; beep(660, .12, 'triangle', .12); beep(990, .15, 'triangle', .1, 1, .1); }
@@ -599,7 +617,7 @@ function stepBody(b, ix, iz, dt, max){
   b.vx += ix*acc*dt; b.vz += iz*acc*dt;
   const sp = Math.hypot(b.vx, b.vz); if (sp > max) { b.vx *= max/sp; b.vz *= max/sp; }
   if (!ix && !iz) { const k = Math.exp(-11*dt); b.vx *= k; b.vz *= k; }
-  const kk = Math.exp(-3.2*dt); b.kx *= kk; b.kz *= kk;
+  const kk = Math.exp(-2.4*dt); b.kx *= kk; b.kz *= kk;
   b.x += (b.vx + b.kx)*dt; b.z += (b.vz + b.kz)*dt;
   if (ix || iz) { const tf = Math.atan2(ix, iz); let d = tf - b.f; d = Math.atan2(Math.sin(d), Math.cos(d)); b.f += d*Math.min(1, dt*14); }
   const fl = floorAt(b.x, b.z);
@@ -619,7 +637,7 @@ function grounded(b){ const fl = floorAt(b.x, b.z); return fl > -50 && Math.abs(
 function doShove(b, isBot){
   b.cd = isBot ? 1.6 + Math.random() : 1.0; b.shoveT = .35;
   const dx = Math.sin(b.f), dz = Math.cos(b.f);
-  b.kx += dx*4.5; b.kz += dz*4.5;
+  b.kx += dx*6; b.kz += dz*6;
   const sh = [0, r2(b.x), r2(b.z), r2(dx), r2(dz)];
   if (isBot) { sh[0] = ++bshSeq; hostBsh = sh; applyShoveTo(me, sh, true); }
   else { sh[0] = ++me.shSeq; myP.sh = sh; beep(220, .12, 'square', .06, 2); puff(b.x + dx*.5, b.z + dz*.5); }
@@ -633,10 +651,10 @@ function applyShoveTo(b, sh, isMe){
   const [, sx, sz, dx, dz] = sh;
   const fl = floorAt(b.x, b.z); if (b.y > fl + .25) return; // 공중이면 안 밀림
   const rx = b.x - sx, rz = b.z - sz, d = Math.hypot(rx, rz);
-  if (d > 1.4 || (rx*dx + rz*dz) < -.15) return;
+  if (d > 1.75 || (rx*dx + rz*dz) < -.15) return;
   const nx = d > .01 ? rx/d : dx, nz = d > .01 ? rz/d : dz;
-  const pow = 10.5*(1.15 - d/1.4*.4);
-  b.kx += (nx*.55 + dx*.45)*pow; b.kz += (nz*.55 + dz*.45)*pow; b.vy = 3.2;
+  const pow = 19*(1.2 - d/1.75*.45);
+  b.kx += (nx*.55 + dx*.45)*pow; b.kz += (nz*.55 + dz*.45)*pow; b.vy = 4.6;
   if (isMe) { beep(140, .25, 'sine', .2, 2.2); shakeCam = .25; puff(b.x, b.z); }
 }
 
@@ -836,7 +854,7 @@ function renderQ(){
   else {
     box.style.display = 'block';
     $('#qtype').textContent = curQ.t === 'ox' ? 'OX' : '4지선다';
-    $('#qnum').textContent = `문제 ${G.n + 1} / ${G.tot}`;
+    $('#qnum').textContent = `${setTitle(G.set)} · 문제 ${G.n + 1} / ${G.tot}`;
     $('#qtext').textContent = curQ.q;
     const opts = $('#qopts'); opts.innerHTML = '';
     if (curQ.t === '4') perm.forEach((oi, slot) => { const d = document.createElement('div'); d.style.background = SLOT_COL[slot]; d.innerHTML = `<b>${SLOT_TXT[slot]}</b><span></span>`; d.querySelector('span').textContent = curQ.o[oi]; opts.appendChild(d); });
@@ -920,8 +938,8 @@ $('#enterBtn').onclick = () => {
   if (!G) { G = {id:'', ph:'lobby', s:0}; phaseStart = now(); }
   onPhase();
 };
-$('#startBtn').onclick = () => { myP.sr = Date.now(); myP.bq = +$('#botSel').value; $('#startBtn').disabled = true; setTimeout(() => $('#startBtn').disabled = false, 1500); };
-$('#againBtn').onclick = () => { myP.sr = Date.now(); myP.bq = +$('#botSel').value; resultClosed = true; $('#result').style.display = 'none'; };
+$('#startBtn').onclick = () => { myP.sr = Date.now(); myP.bq = +$('#botSel').value; myP.qset = $('#setSel').value; $('#startBtn').disabled = true; setTimeout(() => $('#startBtn').disabled = false, 1500); };
+$('#againBtn').onclick = () => { myP.sr = Date.now(); myP.bq = +$('#botSel').value; myP.qset = $('#setSel').value; resultClosed = true; $('#result').style.display = 'none'; };
 $('#closeRes').onclick = () => { resultClosed = true; $('#result').style.display = 'none'; G && G.ph === 'end' && showAgainChip(); };
 function showAgainChip(){ $('#lobby').style.display = 'block'; }
 
@@ -947,6 +965,16 @@ function frame(){
   renderer.render(scene, cam);
   requestAnimationFrame(frame);
 }
+function fillSets(){
+  const sel = $('#setSel'), keep = sel.value;
+  const opts = QUIZ_ORDER.map(k => `<option value="${esc(k)}">${esc(SETS[k].title || k)} (${SETS[k].questions.length}문제)</option>`);
+  if (QUIZ_ORDER.length > 1) opts.push('<option value="all">전체 섞기</option>');
+  sel.innerHTML = opts.join('');
+  sel.value = sel._picked && [...sel.options].some(o => o.value === keep) ? keep : (QUIZ_ORDER[QUIZ_ORDER.length - 1] || '');
+}
+$('#setSel').addEventListener('change', e => { e.target._picked = true; });
+addEventListener('quizsets', fillSets);
+loadSets();
 requestAnimationFrame(frame);
 setupNet();
 if (location.hash === '#debug') window.__qp = {me, net};
