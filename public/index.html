@@ -1,4 +1,5 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>콘텐츠본부 AI 활용 사례</title><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="ko"><head>
+<meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>콘텐츠본부 AI 활용 사례</title><style>*,*::before,*::after{box-sizing:border-box}html,body{margin:0}[hidden]{display:none!important}</style></head><body>
 
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -738,10 +739,15 @@ let QNA=[
 ];
 
 const $=s=>document.querySelector(s);
-const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const av=k=>{const p=PEOPLE[k]||[k,"",'#555'];const ch=/^[A-Za-z]/.test(p[0])?p[0][0].toUpperCase():p[0].slice(PEOPLE[k]?-1:0,PEOPLE[k]?undefined:1);return `<span class="av" style="background:${p[2]}">${esc(ch)}</span>`};
-const nm=k=>(PEOPLE[k]||[k])[0];
-const tm=k=>(PEOPLE[k]||[,""])[1];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* 방문자가 올린 그림은 이 형식(사진 data 주소)일 때만 화면에 넣는다 */
+const SAFE_IMG=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+const safeImg=v=>typeof v==="string"&&v.length<=450000&&SAFE_IMG.test(v)?v:null;
+/* 작성자 이름이 "toString" 같은 말이어도 멈추지 않게, PEOPLE에 직접 있는 이름만 찾는다 */
+const person=k=>Object.prototype.hasOwnProperty.call(PEOPLE,k)?PEOPLE[k]:null;
+const av=k=>{const known=person(k);const name=String((known||[k])[0]||"익명");const ch=/^[A-Za-z]/.test(name)?name[0].toUpperCase():name.slice(known?-1:0,known?undefined:1);return `<span class="av" style="background:${known?known[2]:"#555"}">${esc(ch)}</span>`};
+const nm=k=>String((person(k)||[k])[0]??"익명");
+const tm=k=>(person(k)||[,""])[1];
 const F={case:{kind:new Set(),subj:new Set(),tool:new Set()},qna:"all",lec:0,sort:"new"};
 let view="lectures",detail=null;
 
@@ -1203,7 +1209,7 @@ async function loadPosts(){
     const {questions,answers,cases}=await r.json();STORE=true;
     [...questions].reverse().forEach(q=>QNA.unshift({sid:q.id,by:q.author||"익명",t:q.title,date:kst(q.created_at),views:0,q:q.body,ans:[]}));
     answers.forEach(a=>{const x=QNA.find(q=>qKey(q)===a.question_key);if(x)x.ans.push({sid:a.id,by:a.author||"익명",best:false,a:a.body})});
-    [...cases].reverse().forEach(c=>CASES.unshift({sid:c.id,by:c.author||"익명",kind:c.kind,subj:c.subj,tools:c.tools&&c.tools.length?c.tools:["(미입력)"],t:c.title,team:c.team||"-",score:+c.score||0,date:kst(c.created_at),sum:c.body,before:"-",limit:"-",img:c.img,likes:0,shot:[["me","(캡처 없음)"]]}));
+    [...cases].reverse().forEach(c=>CASES.unshift({sid:c.id,by:c.author||"익명",kind:c.kind,subj:c.subj,tools:c.tools&&c.tools.length?c.tools:["(미입력)"],t:c.title,team:c.team||"-",score:+c.score||0,date:kst(c.created_at),sum:c.body,before:"-",limit:"-",img:safeImg(c.img),likes:0,shot:[["me","(캡처 없음)"]]}));
     draw();
   }catch(e){}
 }
@@ -1212,13 +1218,13 @@ async function savePost(data){
   if(!r.ok){let e="";try{e=(await r.json()).error}catch(_){}throw new Error(e||"server")}
   return (await r.json()).row;
 }
-const saveErr=e=>toast(e.message==="too_many"?"글을 너무 많이 올렸어요. 잠시 뒤 다시 해 주세요":e.message==="bad_input"?"내용을 확인해 주세요 (제목은 꼭, 글자 수 제한 있음)":"저장하지 못했어요. 잠시 뒤 다시 해 주세요");
+const saveErr=e=>toast(e.message==="too_many"?"글을 너무 많이 올렸어요. 잠시 뒤 다시 해 주세요":e.message==="bad_input"?"내용을 확인해 주세요 (제목은 꼭, 글자 수 제한 있음)":e.message==="short_pw"?"비밀번호는 6자 이상으로 넣어 주세요":"저장하지 못했어요. 잠시 뒤 다시 해 주세요");
 function shrink(file){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,1000/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);let q=.82,u=c.toDataURL("image/jpeg",q);while(u.length>440000&&q>.4){q-=.12;u=c.toDataURL("image/jpeg",q)}URL.revokeObjectURL(img.src);u.length>440000?no(new Error("big")):ok(u)};img.onerror=()=>no(new Error("img"));img.src=URL.createObjectURL(file)})}
 openWrite=(orig=>function(kind){orig(kind);
   const f=$("#wform");if(!f)return;
   const note=[...f.querySelectorAll("p")].find(p=>p.textContent.includes("새로고침"));
   if(note)note.textContent=STORE?"올린 글은 이 사이트를 보는 모두에게 보여요. 미공개 원고·개인정보는 올리지 마세요.":"지금은 저장 기능이 꺼져 있어 새로고침하면 사라집니다.";
-  $("#w-t").closest("label").insertAdjacentHTML("beforebegin",STORE?`<div class="two"><label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label><label>비밀번호<input id="w-pw" type="password" required minlength="4" maxlength="72" autocomplete="new-password" placeholder="수정·삭제할 때 필요 (4자 이상)"></label></div>`:`<label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label>`);
+  $("#w-t").closest("label").insertAdjacentHTML("beforebegin",STORE?`<div class="two"><label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label><label>비밀번호<input id="w-pw" type="password" required minlength="6" maxlength="72" autocomplete="new-password" placeholder="수정·삭제할 때 필요 (6자 이상)"></label></div>`:`<label>이름 (선택)<input id="w-name" maxlength="20" placeholder="비우면 익명"></label>`);
   $("#w-t").focus();
 })(openWrite);
 const _postView=postView;
@@ -1226,7 +1232,7 @@ postView=function(x){let h=_postView(x);
   const rel=(x.lec||[]).map(n=>LESSONS.find(l=>l.n===n)).filter(Boolean);
   if(rel.length)h=h.replace('<div style="margin-top:20px;font-weight:700">',`<p style="margin:16px 0 0;font-size:13.5px;color:var(--sub);line-height:1.9">관련 강의: ${rel.map(l=>`<a href="#lectures" data-lec="${l.id}">${l.n}주 ${esc(l.title)}</a>`).join(" · ")}</p><div style="margin-top:20px;font-weight:700">`);
   h=h.replace(/ ·  · /g," · ").replace(/ · <\/span>/g,"</span>");
-  if(STORE)h=h.replace('<form class="reply"','<form class="reply" style="flex-wrap:wrap"').replace('<textarea id="reply-in"','<div style="flex:0 0 100%;display:flex;gap:8px;flex-wrap:wrap"><input id="reply-name" maxlength="20" placeholder="이름 (선택, 비우면 익명)" aria-label="이름" style="width:220px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"><input id="reply-pw" type="password" required minlength="4" maxlength="72" autocomplete="new-password" placeholder="비밀번호 (수정·삭제용, 4자 이상)" aria-label="비밀번호" style="width:260px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"></div><textarea id="reply-in"');
+  if(STORE)h=h.replace('<form class="reply"','<form class="reply" style="flex-wrap:wrap"').replace('<textarea id="reply-in"','<div style="flex:0 0 100%;display:flex;gap:8px;flex-wrap:wrap"><input id="reply-name" maxlength="20" placeholder="이름 (선택, 비우면 익명)" aria-label="이름" style="width:220px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"><input id="reply-pw" type="password" required minlength="6" maxlength="72" autocomplete="new-password" placeholder="비밀번호 (수정·삭제용, 6자 이상)" aria-label="비밀번호" style="width:260px;max-width:100%;height:34px;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg)"></div><textarea id="reply-in"');
   return h};
 document.addEventListener("submit",async e=>{
   if(!STORE)return; // 저장 기능이 없으면 예전처럼 화면에만 추가
@@ -1465,7 +1471,8 @@ route();
 function mathPanel(x,h){if(!x.math||!x.math.length)return h;
   const p=`<div class="panel"><h2>수식 예시</h2>${x.math.map(([c,t])=>`<div class="mathbox"><p style="margin:0 0 6px;color:var(--sub);font-size:13.5px">${esc(c)}</p><div style="overflow-x:auto">\\[${esc(t)}\\]</div></div>`).join('<div style="height:14px"></div>')}</div>`;
   return h.replace('<div class="panel"><h2>실습 과제</h2>',p+'<div class="panel"><h2>실습 과제</h2>')}
-window.MathJax={tex:{inlineMath:[["\\(","\\)"]]},svg:{fontCache:"global"},startup:{typeset:false}};
+/* 방문자 글에도 수식을 그리므로 안전 설정: 링크·스타일 명령(\\href·\\style·\\class·\\cssId)과 \\require를 끄고, ui/safe로 한 번 더 거른다 */
+window.MathJax={loader:{load:["ui/safe"]},tex:{inlineMath:[["\\(","\\)"]],packages:{"[-]":["require","html"]},autoload:{html:[]},maxMacros:300,maxBuffer:5*1024},svg:{fontCache:"global"},options:{enableMenu:false},startup:{typeset:false}};
 (function(){const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js";sc.async=true;sc.onload=()=>MathJax.startup.promise.then(typesetMain);document.head.appendChild(sc)})();
 function typesetMain(){const m=document.querySelector("#main .mathbox")||[...document.querySelectorAll("#main .post")].find(p=>p.textContent.includes("\\("));if(m&&window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([document.querySelector("#main")]).catch(()=>{})}
 {const _d=draw;draw=function(){_d.apply(this,arguments);typesetMain()}}
